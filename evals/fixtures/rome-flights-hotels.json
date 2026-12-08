@@ -1,0 +1,19 @@
+{
+  "case": "rome-flights-hotels",
+  "calls": [
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "Rome weekend flights and hotels 2026"
+      },
+      "output": "[Result 1] [NEWS] US flights rerouted midair, canceled as missiles shut down Dubai airports (SFGate· via Yahoo News)\nOne of the world's busiest airports is shut downand flightsaround the Middle East are canceled as...\nSource: https://r.search.yahoo.com/_ylt=A2RTC2ZT4xdr7gIAFTPQtDMD;_ylu=Y29sbwNhcC1zb3V0aGVhc3QtMQRwb3MDNAR2dGlkAwRzZWMDc3I-/RV=2/RE=1797937236/RO=10/RU=https://www.yahoo.com/news/articles/us-flights-rerouted-midair-canceled-192235357.html?fr=sycsrp_catchall/RK=2/RS=mmPuaEYt6HTRufauzLMneetUKIc-\n\n[Result 2] [NEWS] The biggest family trips to book in 2026, from Disney to Europe (USA TODAY· via Yahoo News)\nA new year always brings fresh possibilities, but2026feels especially rich with new opportunities...\nSource: https://r.search.yahoo.com/_ylt=A2RTC2ZT4xdr7gIAGDPQtDMD;_ylu=Y29sbwNhcC1zb3V0aGVhc3QtMQRwb3MDNQR2dGlkAwRzZWMDc3I-/RV=2/RE=1797937236/RO=10/RU=https://www.yahoo.com/lifestyle/articles/biggest-family-trips-book-2026-080028991.html?fr=sycsrp_catchall/RK=2/RS=Btd3JV4l5ADS9nMxl9bpJQC9_bw-\n\n[Result 3] [NEWS] Want to book spring travel? Early deals from flights to cruises to save (Good Morning America· via Yahoo News)\nThe booking window for a spring break trip is crucial to help keep costs down, so experts advise...\nSource: https://www.yahoo.com/lifestyle/articles/want-book-spring-travel-early-230522751.html\n\n[Result 4] [NEWS] Nearly 3,000 Flights Across Europe Disrupted in Just One Day (Travelbinger· via Yahoo News)\nSummer travel in Europe hit another rough patch on August 30, when flight tracking data showed...\nSource: https://travel.yahoo.com/flights/articles/nearly-3-000-flights-across-135500697.html;_ylt=A2RTC2ZT4xdr7gIADzPQtDMD;_ylu=Y29sbwNhcC1zb3V0aGVhc3QtMQRwb3MDMgR2dGlkAwRzZWMDc3I-\n\n[Result 5] [NEWS] Don't overpay for summer travel: When to fly and where to go (USA TODAY· via Yahoo News)\nHigher airfare. Increased checked bag fees. Reduced flight schedules. Many travelers are wondering...\nSource: https://travel.yahoo.com/travel-deals/articles/not-summer-travel-costs-fly-130157780.html;_ylt=A2RTC2ZT4xdr7gIAGzPQtDMD;_ylu=Y29sbwNhcC1zb3V0aGVhc3QtMQRwb3MDNgR2dGlkAwRzZWMDc3I-"
+    },
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "Rome weekend flight deals from US 2026"
+      },
+      "output": "[Result 1] [NEWS] The Cyber Monday travel and flight deals for 2026 (AFAR on MSN)\nWe dug through hundreds of Cyber Monday travel deals and put together a list of the best airline, hotel, cruise, and luggage ...\nSource: https://www.msn.com/en-us/news/other/the-cyber-monday-travel-and-flight-deals-for-2026/ar-AA1uZzgS?ocid=BingNewsVerp\n\n[Result 2] [WEB] Find CheapFlightsWorldwide & Book Your Ticket - GoogleFlights\nExplore and compare cheapflightsto anywhere with GoogleFlights. Find your nextflight, track price changes to get the bestdeals, and book your ticket.\nSource: https://www.google.com/travel/flights\n\n[Result 3] [WEB] Find the BestFlightDeals&FlightBooking Offers | Skyscanner\nLooking for the bestflightdealsfor your next holiday? Compare prices from 1000s of providers - from anywhere, to everywhere - and book online today.\nSource: https://www.skyscanner.net/flights\n\n[Result 4] [WEB] Flights: Find CheapFlights& Airfares | Priceline\nWecompare thousands offlightdealsto get you there. Book a cheapflighttoday with free cancellation for more flexibility.\nSource: https://www.priceline.com/flights\n\n[Result 5] [WEB] CheapFlights, Airline Tickets & Airfares - FindDealsonFlightsat...\nCompareflightdealprices from leading providers and secure cheap airline tickets! Get the most affordable airfare and exclusiveflightdealswith Cheapflights.\nSource: https://www.cheapflights.com/"
+    }
+  ]
+}

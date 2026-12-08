@@ -1,0 +1,26 @@
+{
+  "case": "python-new",
+  "calls": [
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "Python 3.13 new features"
+      },
+      "output": "[Result 1] [NEWS] Specification Changes Accompanying Python Version Upgrades (note)\nSpecification Changes Accompanying Python Version UpgradesThis article, written by an author who has been using Python 3.12, ...\nSource: https://note.com/nasuton_matome/n/n63951a35bbd0?hl=en\n\n[Result 2] [NEWS] Python 3.14 Has Arrived With T-String Support (How-To Geek· via Yahoo Tech)\nLucas Gouveia/How-To GeekPython 3.14 is officially here, and brings a mix of changes to the core language, the interpreter's guts, and the standard...\nSource: https://tech.yahoo.com/computing/articles/python-3-14-arrived-t-164415130.html\n\n[Result 3] [NEWS] This new Linux app lets you control your PC with your voice, and it's free (How-To Geek· via Yahoo Tech)\nLucas Gouveia/How-To Geek Anew, fully local voice control application called EasySpeak has arrived...\nSource: https://tech.yahoo.com/computing/articles/linux-app-lets-control-pc-174832086.html\n\n[Result 4] [NEWS] Festival Favorites ‘The Python Hunt’ and ‘Omaha’ Pick Up More Wins at 2025 Miami... (Indiewire· via Yahoo News)\nIt’s always interesting to see which films are able to keep up their film festival momentum after bu...\nSource: https://www.yahoo.com/entertainment/articles/festival-favorites-python-hunt-omaha-180000675.html\n\n[Result 5] [NEWS] Kodi 22 Gets Its First Alpha Release: Here's What's New (How-To Geek· via Yahoo Tech)\nCorbin Davenport / Kodi The first alpha version of Kodi 22, code-named \"Piers,\" has just been...\nSource: https://tech.yahoo.com/streaming/articles/kodi-22-gets-first-alpha-154710473.html"
+    },
+    {
+      "tool": "wikipedia",
+      "args": {
+        "query": "Python 3.13"
+      },
+      "output": "**History of Python** (Wikipedia)\n\nThe programming language Python was conceived in the late 1980s, and its implementation was started in December 1989 by Guido van Rossum at CWI in the Netherlands as a successor to ABC capable of exception handling and interfacing with the Amoeba operating system. Van Rossum was Python's principal author and had a central role in deciding the direction of Python until stepping down as leader on July 12, 2018. Python was named after the BBC TV show Monty Python's Flying Circus."
+    },
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "Python 3.13 release notes features"
+      },
+      "output": "[Result 1] [WEB] What’s New In Python 3.13 — Python 3.15.2 documentation\n1 day ago ·Python3.13was released on October 7, 2024. For full details, see the changelog.Python3.13is a stable release of the Python programming language, with a mix of changes to the language, the implementation and the standard library.\nSource: https://docs.python.org/3/whatsnew/3.13.html\n\n[Result 2] [WEB] Python 3.13 New Features - GeeksforGeeks\nJul 27, 2026 ·Python3.13introduced new language and runtime improvements, including experimental JIT compilation, free-threaded CPython, an enhanced interactive interpreter, improved error messages, and performance optimizations. These changes improve execution efficiency and the overall development experience. 1. Improved Interactive Python REPL.\nSource: https://www.geeksforgeeks.org/python/python-3-13-new-features/\n\n[Result 3] [WEB] What’s New in Python — Python 3.13.18 documentation\nMar13, 2018 ·The “What’s New inPython” series of essays takes tours through the most important changes between majorPythonversions. They are a “must read” for anyone wishing to stay up-to-date after a newrelease.\nSource: https://docs.python.org/3.13/whatsnew/\n\n[Result 4] [WEB] Python Release Python 3.13.0 | Python.org\nOct 7, 2024 ·Python3.13.0is the newest major release of the Python programming language, and it contains many newfeaturesand optimizations compared to Python 3.12. (Compared to the last release candidate, 3.13.0rc3,3.13.0contains two small bug fixes and some documentation and testing changes.)\nSource: https://www.python.org/downloads/release/python-3130/?featured_on=pythonbytes\n\n[Result 5] [WEB] Python Release Python 3.13.13 | Python.org\nMar13, 2013 ·Some of the new major newfeaturesand changes inPython3.13are: A new and improved interactive interpreter, based on PyPy 's, featuring multi-line editing and color support, as well as colorized exception tracebacks. An experimental free-threaded build mode, which disables the Global Interpreter Lock, allowing threads to run more concurrently.\nSource: https://www.python.org/downloads/release/python-31313/"
+    }
+  ]
+}

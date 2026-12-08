@@ -1,0 +1,14 @@
+{
+  "case": "followup-translate",
+  "calls": [
+    {
+      "tool": "translate",
+      "args": {
+        "from_lang": "english",
+        "text": "see you tomorrow",
+        "to_lang": "italian"
+      },
+      "output": "**english → italian**\n\nOriginal: see you tomorrow\nTranslation: ciao ci vediamo domani"
+    }
+  ]
+}

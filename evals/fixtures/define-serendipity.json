@@ -1,0 +1,12 @@
+{
+  "case": "define-serendipity",
+  "calls": [
+    {
+      "tool": "dictionary",
+      "args": {
+        "word": "serendipity"
+      },
+      "output": "**serendipity**  (/ˌsɛ.ɹən.ˈdɪ.pɪ.ti/)\n\n*noun*\n  1. A combination of events which have come together by chance to make a surprisingly good or wonderful outcome.\n  2. An unsought, unintended, and/or unexpected, but fortunate, discovery and/or learning experience that happens by accident.\n  Synonyms: chance, luck"
+    }
+  ]
+}

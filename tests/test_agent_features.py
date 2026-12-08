@@ -2,12 +2,8 @@
 
 Tests all major features:
   1. Tools: calculator, wikipedia, dictionary, unit converter, datetime, translation
-  2. Query classifier: all routing paths + tool-intent detection
-  3. Planner: fast-path, step generation
   4. Config: multi-key loading
-  5. Memory store: store/retrieve/relevance
   6. GroqClient: key rotation logic
-  7. Parser: JSON action parsing
   8. Agent system prompt construction
 """
 
@@ -272,147 +268,6 @@ class TestTranslationTool:
         schema = self.tool.schema()
         assert schema["name"] == "translate"
 
-
-# ═══════════════════════════════════════════════════════════════════════════
-# 2. QUERY CLASSIFIER TESTS — routing logic
-# ═══════════════════════════════════════════════════════════════════════════
-
-class TestQueryClassifier:
-    """Test the heuristic query classifier routing decisions."""
-
-    def setup_method(self):
-        from app.agent.agent import classify_query
-        self.classify = classify_query
-
-    # ── Tool-intent queries (highest priority) ──
-
-    def test_translation_query(self):
-        d = self.classify("say hello in japanese")
-        assert d.decision_type == "needs_search"
-        assert "tool" in d.reasoning.lower()
-
-    def test_translation_query_2(self):
-        d = self.classify("translate good morning to french")
-        assert d.decision_type == "needs_search"
-
-    def test_calculation_query(self):
-        d = self.classify("sqrt(44567)")
-        assert d.decision_type == "needs_search"
-
-    def test_arithmetic_query(self):
-        d = self.classify("2+2")
-        assert d.decision_type == "needs_search"
-
-    def test_unit_conversion_query(self):
-        d = self.classify("convert 5 miles to km")
-        assert d.decision_type == "needs_search"
-
-    def test_temperature_conversion(self):
-        d = self.classify("100 fahrenheit to celsius")
-        assert d.decision_type == "needs_search"
-
-    def test_time_query(self):
-        d = self.classify("what time is it in tokyo")
-        assert d.decision_type == "needs_search"
-
-    def test_definition_query(self):
-        d = self.classify("define serendipity")
-        assert d.decision_type == "needs_search"
-
-    # ── Personal / conversational → direct answer ──
-
-    def test_greeting_hello(self):
-        d = self.classify("hello")
-        assert d.decision_type == "direct_answer"
-
-    def test_greeting_hi(self):
-        d = self.classify("hi how are you")
-        assert d.decision_type == "direct_answer"
-
-    def test_thanks(self):
-        d = self.classify("thank you")
-        assert d.decision_type == "direct_answer"
-
-    def test_personal_info(self):
-        d = self.classify("my name is Ayush")
-        assert d.decision_type == "direct_answer"
-
-    # ── Recency → needs_search ──
-
-    def test_recency_latest(self):
-        d = self.classify("latest AI news")
-        assert d.decision_type == "needs_search"
-
-    def test_recency_today(self):
-        d = self.classify("what happened today in tech")
-        assert d.decision_type == "needs_search"
-
-    # ── Knowledge → direct_answer ──
-
-    def test_knowledge_explain(self):
-        d = self.classify("explain photosynthesis")
-        assert d.decision_type == "direct_answer"
-
-    def test_knowledge_how_does(self):
-        d = self.classify("how does gravity work")
-        assert d.decision_type == "direct_answer"
-
-    # ── Factual → needs_search ──
-
-    def test_factual_who(self):
-        d = self.classify("who is the president of France")
-        assert d.decision_type == "needs_search"
-
-    def test_factual_population(self):
-        d = self.classify("population of India")
-        assert d.decision_type == "needs_search"
-
-    # ── Autonomous tasks ──
-
-    def test_autonomous_plan_trip(self):
-        d = self.classify("plan a trip to Japan for 10 days")
-        assert d.decision_type == "autonomous_task"
-
-    # ── Default fallback → needs_search ──
-
-    def test_default_fallback(self):
-        d = self.classify("some obscure query nobody expects")
-        assert d.decision_type == "needs_search"
-
-
-# ═══════════════════════════════════════════════════════════════════════════
-# 3. PLANNER TESTS — fast-path & step generation
-# ═══════════════════════════════════════════════════════════════════════════
-
-class TestPlanner:
-    """Test planner fast-path and plan step structure."""
-
-    def setup_method(self):
-        from app.agent.planner import Planner, PlanStep
-
-    def test_direct_answer_fast_path(self):
-        from app.agent.planner import Planner, PlanStep
-        from unittest.mock import MagicMock
-        planner = Planner(llm=MagicMock(), max_plan_steps=5)
-        steps = planner.create_plan("hello", decision="direct_answer")
-        assert len(steps) == 1
-        assert steps[0].type == "reasoning"
-
-    def test_memory_sufficient_fast_path(self):
-        from app.agent.planner import Planner, PlanStep
-        from unittest.mock import MagicMock
-        planner = Planner(llm=MagicMock(), max_plan_steps=5)
-        steps = planner.create_plan("recall my name", decision="memory_sufficient")
-        assert len(steps) == 1
-        assert steps[0].type == "reasoning"
-
-    def test_plan_step_structure(self):
-        from app.agent.planner import PlanStep
-        step = PlanStep(step="Search for info", type="tool")
-        assert step.step == "Search for info"
-        assert step.type == "tool"
-
-
 # ═══════════════════════════════════════════════════════════════════════════
 # 4. CONFIG TESTS — settings & multi-key loading
 # ═══════════════════════════════════════════════════════════════════════════
@@ -435,48 +290,6 @@ class TestConfig:
         from app.config import get_settings
         settings = get_settings()
         assert "llama" in settings.groq_model.lower() or "groq" in settings.groq_model.lower() or settings.groq_model
-
-
-# ═══════════════════════════════════════════════════════════════════════════
-# 5. MEMORY STORE TESTS
-# ═══════════════════════════════════════════════════════════════════════════
-
-class TestMemoryStore:
-    """Test memory store/retrieve and relevance scoring."""
-
-    def setup_method(self):
-        from app.memory.memory_store import MemoryStore, MemoryEntry
-        self.store = MemoryStore()
-        self.MemoryEntry = MemoryEntry
-
-    def test_store_and_retrieve(self):
-        self.store.add_entry(
-            query="What is Python?",
-            answer="Python is a programming language.",
-            confidence="high",
-            facts=["Python is a programming language"],
-        )
-        results = self.store.retrieve("Python programming")
-        assert len(results) >= 1
-
-    def test_retrieve_no_match(self):
-        from app.memory.memory_store import MemoryStore
-        fresh_store = MemoryStore()
-        results = fresh_store.retrieve("xyzzy12345nonexistent")
-        assert len(results) == 0
-
-    def test_store_increments_count(self):
-        from app.memory.memory_store import MemoryStore
-        store = MemoryStore()
-        initial = store.size
-        store.add_entry(
-            query="test query",
-            answer="test answer",
-            confidence="medium",
-            facts=[],
-        )
-        assert store.size == initial + 1
-
 
 # ═══════════════════════════════════════════════════════════════════════════
 # 6. GROQ CLIENT TESTS — key rotation logic
@@ -530,45 +343,6 @@ class TestGroqClientKeyRotation:
         after = client._key_last_used[client._key_index]
         assert after > before
 
-
-# ═══════════════════════════════════════════════════════════════════════════
-# 7. PARSER TESTS — JSON action parsing
-# ═══════════════════════════════════════════════════════════════════════════
-
-class TestParser:
-    """Test LLM output parser for actions."""
-
-    def setup_method(self):
-        from app.agent.parser import parse_llm_action, ToolCallAction, FinalAnswerAction, ParseError
-        self.parse = parse_llm_action
-        self.ToolCallAction = ToolCallAction
-        self.FinalAnswerAction = FinalAnswerAction
-        self.ParseError = ParseError
-
-    def test_parse_final_answer(self):
-        raw = '{"action": "final_answer", "reasoning": "test", "answer": "Hello!"}'
-        result = self.parse(raw)
-        assert isinstance(result, self.FinalAnswerAction)
-        assert result.answer == "Hello!"
-
-    def test_parse_tool_call(self):
-        raw = '{"action": "tool_call", "reasoning": "need data", "tool_name": "web_search", "tool_input": {"query": "AI news"}}'
-        result = self.parse(raw)
-        assert isinstance(result, self.ToolCallAction)
-        assert result.tool_name == "web_search"
-        assert result.tool_input["query"] == "AI news"
-
-    def test_parse_invalid_json(self):
-        raw = "This is not JSON at all"
-        result = self.parse(raw)
-        assert isinstance(result, self.ParseError)
-
-    def test_parse_missing_action(self):
-        raw = '{"reasoning": "test", "answer": "Hello!"}'
-        result = self.parse(raw)
-        assert isinstance(result, self.ParseError)
-
-
 # ═══════════════════════════════════════════════════════════════════════════
 # 8. TOOL REGISTRY TESTS
 # ═══════════════════════════════════════════════════════════════════════════
@@ -598,29 +372,6 @@ class TestToolRegistry:
         assert len(schemas) == 2
         assert all("name" in s for s in schemas)
 
-
-# ═══════════════════════════════════════════════════════════════════════════
-# 9. EXECUTOR FAST-PATH TEST
-# ═══════════════════════════════════════════════════════════════════════════
-
-class TestExecutorFastPath:
-    """Test that direct_answer queries skip synthesis/critic."""
-
-    def test_direct_answer_classification_skips_pipeline(self):
-        """Verify direct_answer queries are classified correctly."""
-        from app.agent.agent import classify_query
-        d = classify_query("hello")
-        assert d.decision_type == "direct_answer"
-        # This means executor will skip synthesis/critic
-
-    def test_tool_query_goes_through_pipeline(self):
-        """Verify tool-intent queries go through full pipeline."""
-        from app.agent.agent import classify_query
-        d = classify_query("translate hello to spanish")
-        assert d.decision_type == "needs_search"
-        # This means executor will run full pipeline with tools
-
-
 # ═══════════════════════════════════════════════════════════════════════════
 # 10. INTEGRATION — SERVICE LAYER
 # ═══════════════════════════════════════════════════════════════════════════
@@ -629,32 +380,33 @@ class TestServiceLayer:
     """Test the agent service wiring (no live API calls)."""
 
     def test_build_executor(self):
-        """Verify executor builds successfully with all tools."""
-        from app.services.agent_service import _build_executor
+        """Verify the pipeline builds successfully with all tools."""
+        from app.services.agent_service import get_components
         # Clear cache to force rebuild
-        _build_executor.cache_clear()
-        executor, analyzer = _build_executor()
-        assert executor is not None
-        assert analyzer is not None
+        get_components.cache_clear()
+        components = get_components()
+        assert components.orchestrator is not None
+        assert components.analyzer is not None
 
     def test_tool_count(self):
-        """Verify all 9 tools are registered."""
-        from app.services.agent_service import _build_executor
-        _build_executor.cache_clear()
-        executor, _ = _build_executor()
-        tools = executor._agent._registry
-        assert len(tools.tool_names) == 9, (
-            f"Expected 9 tools, got {len(tools.tool_names)}: {tools.tool_names}"
+        """Verify all 9 tools plus deep_research are offered to the LLM."""
+        from app.services.agent_service import get_components
+        get_components.cache_clear()
+        components = get_components()
+        tools = components.orchestrator.agent.registry
+        assert len(tools.tool_names) == 10, (
+            f"Expected 10 tools, got {len(tools.tool_names)}: {tools.tool_names}"
         )
 
     def test_all_tool_names(self):
         """Verify all expected tool names are present."""
-        from app.services.agent_service import _build_executor
-        _build_executor.cache_clear()
-        executor, _ = _build_executor()
-        names = set(executor._agent._registry.tool_names)
+        from app.services.agent_service import get_components
+        get_components.cache_clear()
+        components = get_components()
+        names = set(components.orchestrator.agent.registry.tool_names)
         expected = {
             "web_search", "web_reader", "weather", "calculator",
             "wikipedia", "dictionary", "unit_converter", "datetime", "translate",
+            "deep_research",
         }
         assert names == expected, f"Missing: {expected - names}, Extra: {names - expected}"

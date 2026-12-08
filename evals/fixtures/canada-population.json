@@ -1,0 +1,19 @@
+{
+  "case": "canada-population",
+  "calls": [
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "population of Canada 2026"
+      },
+      "output": "[Result 1] [NEWS] Canada strengthens protections for Southern Resident Killer Whales: 1,000-metre... (St. Clair News-Aegis)\nOTTAWA, ON , Dec. 7,2026/CNW/ -- Southern Resident killer whales are an iconicpopulation of...\nSource: https://pr.newsaegis.com/article/Canada-strengthens-protections-for-Southern-Resident-Killer-Whales-1000-metre-approach-distance-in-effect-permanently/6b16cacdbde2404dafe24d8d\n\n[Result 2] [NEWS] C O R R E C T I O N - Correctional Services of Canada (St. Clair News-Aegis)\nIn the news release,Canadato Host International Women in Corrections Conference in 2027, issued...\nSource: https://pr.newsaegis.com/article/C-O-R-R-E-C-T-I-O-N-Correctional-Services-of-Canada/6b1051c2bde2404dafe23f0b\n\n[Result 3] [NEWS] Canada Employment Up 23,900 in November, Jobless Rate Falls (Bloomberg· via Yahoo Finance)\nEmployment inCanadarose by 23,900 in November, driven by gains in the private sector and in...\nSource: https://finance.yahoo.com/economy/articles/canada-employment-23-900-november-133001477.html\n\n[Result 4] [NEWS] Canada outpaces US on job growth despite Trump’s tariffs (Newsweek)\nCanadaadded 24,000 jobs in November while US employers shed 6,000 positions amid ongoing trade...\nSource: https://www.newsweek.com/canada-outpaces-us-on-job-growth-despite-trumps-tariffs-12795321\n\n[Result 5] [NEWS] Ranked: The World’s Largest Countries by Size and Population (Visual Capitalist· via Yahoo News)\nFrom the frozen landscapesofRussia to the rainforestsofBrazil, discover how people are distribut...\nSource: https://www.yahoo.com/news/world/articles/ranked-world-largest-countries-size-110119125.html"
+    },
+    {
+      "tool": "wikipedia",
+      "args": {
+        "query": "Canada population 2026"
+      },
+      "output": "**Population of Canada** (Wikipedia)\n\nCanada ranks 37th by population among countries of the world, comprising about 0.5% of the world's total, with about 41.5 million Canadians as of Q1 2026. Despite being the second-largest country by total area, the vast majority of the country is sparsely inhabited, with most of its population south of the 55th parallel north. Just over 60% of Canadians live in just two provinces: Ontario and Quebec. Though Canada's overall population density is low, many regions in the south, such as the Quebec City–Windsor Corridor, have population densities higher than several European countries. Canada has six population centres with more than one million people: Toronto, Montreal, Vancouver, Calgary, Edmonton and Ottawa."
+    }
+  ]
+}

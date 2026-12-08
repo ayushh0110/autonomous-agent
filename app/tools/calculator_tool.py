@@ -6,14 +6,26 @@ Uses Python's math module in a sandboxed eval — no arbitrary code execution.
 
 from __future__ import annotations
 
+import ast
 import logging
 import math
+import operator
 import re
 from typing import Any
 
 from app.tools.base_tool import BaseTool
 
 logger = logging.getLogger(__name__)
+
+# ── Resource limits (prevent CPU/memory exhaustion, e.g. 9**9**9**9) ──
+_MAX_EXPR_LENGTH = 300
+_MAX_INT_BITS = 10_000        # ~3,000 decimal digits
+_MAX_FACTORIAL_ARG = 1_000
+_MAX_AST_DEPTH = 50
+
+
+class _TooLargeError(ValueError):
+    """Raised when an expression would exceed the calculator's limits."""
 
 # Safe functions and constants the calculator can use
 _SAFE_MATH = {
@@ -107,8 +119,8 @@ class CalculatorTool(BaseTool):
             # Safety check — reject anything that's not math
             self._validate(expr)
 
-            # Evaluate in sandboxed environment
-            result = eval(expr, {"__builtins__": {}}, _SAFE_MATH)  # noqa: S307
+            # Evaluate by walking the AST (no eval) with size limits
+            result = _safe_eval(expr)
 
             # Format the result nicely
             if isinstance(result, float):
@@ -125,6 +137,10 @@ class CalculatorTool(BaseTool):
 
         except ZeroDivisionError:
             return f"Error: Division by zero in '{expression}'."
+        except _TooLargeError as exc:
+            return f"Error: {exc}"
+        except OverflowError:
+            return f"Error: Result of '{expression}' is too large."
         except ValueError as exc:
             return f"Error: Math domain error — {exc}"
         except (SyntaxError, TypeError, NameError) as exc:
@@ -174,3 +190,101 @@ class CalculatorTool(BaseTool):
         for word in blocked:
             if word in expr_lower:
                 raise ValueError(f"Expression contains blocked keyword: {word}")
+
+
+# ── AST-based evaluator ──────────────────────────────────────────────────
+
+_BIN_OPS: dict[type, Any] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.FloorDiv: operator.floordiv,
+    ast.Mod: operator.mod,
+    ast.Pow: operator.pow,
+}
+
+_UNARY_OPS: dict[type, Any] = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
+
+def _check_size(value: Any) -> Any:
+    """Reject integers that are too large to handle cheaply."""
+    if isinstance(value, int) and value.bit_length() > _MAX_INT_BITS:
+        raise _TooLargeError("Result is too large to compute.")
+    return value
+
+
+def _safe_pow(base: Any, exp: Any) -> Any:
+    """Exponentiation with an up-front size estimate for integer results."""
+    if isinstance(base, int) and isinstance(exp, int) and exp > 0 and abs(base) > 1:
+        if exp * math.log2(abs(base)) > _MAX_INT_BITS:
+            raise _TooLargeError("Exponent is too large to compute.")
+    return operator.pow(base, exp)
+
+
+def _safe_eval(expr: str) -> Any:
+    """Evaluate a math expression by walking its AST.
+
+    Only numeric literals, the names in ``_SAFE_MATH``, arithmetic
+    operators and calls to whitelisted functions are allowed.
+    """
+    if len(expr) > _MAX_EXPR_LENGTH:
+        raise _TooLargeError(
+            f"Expression is too long (max {_MAX_EXPR_LENGTH} characters)."
+        )
+    tree = ast.parse(expr, mode="eval")
+    return _eval_node(tree.body, 0)
+
+
+def _eval_node(node: ast.AST, depth: int) -> Any:
+    if depth > _MAX_AST_DEPTH:
+        raise _TooLargeError("Expression is nested too deeply.")
+    depth += 1
+
+    if isinstance(node, ast.Constant):
+        value = node.value
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError(f"unsupported literal {value!r}")
+        return _check_size(value)
+
+    if isinstance(node, ast.Name):
+        if node.id not in _SAFE_MATH or callable(_SAFE_MATH[node.id]):
+            raise NameError(f"name '{node.id}' is not defined")
+        return _SAFE_MATH[node.id]
+
+    if isinstance(node, ast.BinOp):
+        op = _BIN_OPS.get(type(node.op))
+        if op is None:
+            raise TypeError(f"unsupported operator {type(node.op).__name__}")
+        left = _eval_node(node.left, depth)
+        right = _eval_node(node.right, depth)
+        if op is operator.pow:
+            return _check_size(_safe_pow(left, right))
+        return _check_size(op(left, right))
+
+    if isinstance(node, ast.UnaryOp):
+        op = _UNARY_OPS.get(type(node.op))
+        if op is None:
+            raise TypeError(f"unsupported operator {type(node.op).__name__}")
+        return op(_eval_node(node.operand, depth))
+
+    if isinstance(node, ast.Call):
+        if not isinstance(node.func, ast.Name) or node.keywords:
+            raise TypeError("unsupported function call")
+        func = _SAFE_MATH.get(node.func.id)
+        if func is None or not callable(func):
+            raise NameError(f"name '{node.func.id}' is not defined")
+        args = [_eval_node(arg, depth) for arg in node.args]
+        if func is math.factorial and args and isinstance(args[0], (int, float)):
+            if args[0] > _MAX_FACTORIAL_ARG:
+                raise _TooLargeError(
+                    f"factorial() argument must be at most {_MAX_FACTORIAL_ARG}."
+                )
+        if func is math.pow and len(args) == 2:
+            return _check_size(_safe_pow(float(args[0]), float(args[1])))
+        return _check_size(func(*args))
+
+    raise TypeError(f"unsupported expression element {type(node).__name__}")

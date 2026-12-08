@@ -1,0 +1,12 @@
+{
+  "case": "word-meaning",
+  "calls": [
+    {
+      "tool": "dictionary",
+      "args": {
+        "word": "ephemeral"
+      },
+      "output": "**ephemeral**  (/əˈfɛ.mə.ɹəl/)\n\n*noun*\n  1. Something which lasts for a short period of time.\n  Synonyms: ephemeron\n\n*adjective*\n  1. Lasting for a short period of time.\n  2. Existing for only one day, as with some flowers, insects, and diseases.\n  Synonyms: evanescent, fleeting, momentary, short, short-lived"
+    }
+  ]
+}

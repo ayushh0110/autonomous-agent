@@ -1,0 +1,12 @@
+{
+  "case": "bitcoin-advice",
+  "calls": [
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "current bitcoin price 2026-12-08 market trend"
+      },
+      "output": "[Result 1] [NEWS] Bitcoin (BTC) Price Prediction: Bitcoin Holds the 200-Day Line as ETF Outflows and Heavy Selling Pressure Cap Rebound (Blockchain News)\nBitcoin was last quoted at $73,566.84, down 0.08% on the day, with price sitting just above the 200-day moving average at $73,147.40. The tape is ...\nSource: https://blockchain.news/news/20261112-price-prediction-btc-bitcoin-holds-the-200-day-line\n\n[Result 2] [NEWS] How Long Did Bitcoin Take to Recover From Its Last 3 Bear Market Lows? (24/7 Wall St.)\nHow long did Bitcoin take to regain its previous peak after three completed bear markets? Compare recovery times and the ...\nSource: https://247wallst.com/investing/cryptocurrency/2026/12/03/how-long-did-bitcoin-take-to-recover-from-its-last-3-bear-market-lows/\n\n[Result 3] [WEB] Bitcoin Price in 2026 | High, Low & Yearly Return | CoinGlass\nCoins related to BTC. Open one to see itspriceand futures data. This page gives the full picture of a coin'sprice, futures and flows. The tools below go deeper into its seasonality, strength across themarket, liquidation levels and taker activity. In2026, BTC hit a high of $97,860.6 (2026-01-14 ...\nSource: https://www.coinglass.com/currencies/BTC/historical-data/2026\n\n[Result 4] [WEB] Bitcoin Price Prediction for December 2026: What the ...\nNov 25,2026·BitcoinPricePrediction forDecember2026: Where Could It Close?Bitcoinis most likely to finish2026in the $53,000 to $65,000 range, while reaching $90,000 seems unlikely.\nSource: https://finance.yahoo.com/markets/crypto/articles/bitcoin-price-prediction-december-2026-161709787.html?fr=sycsrp_catchall\n\n[Result 5] [WEB] Bitcoin Price Prediction 2026 and 2027 | CryptoSlate\n4 hours ago ·Lee outlined a $200,000–$250,000Bitcoinrange for2026as amarket-cycle outlook supported by institutional adoption. This is a separate2026forecast from his earlier price targets.\nSource: https://cryptoslate.com/coins/bitcoin/price-prediction/"
+    }
+  ]
+}

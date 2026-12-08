@@ -1,0 +1,19 @@
+{
+  "case": "compare-weather",
+  "calls": [
+    {
+      "tool": "weather",
+      "args": {
+        "location": "Paris"
+      },
+      "output": "## Current Weather in Paris\n- Condition: Smoky haze\n- Temperature: 1°C (34°F), feels like -2°C\n- Humidity: 75%\n- Wind: 4 km/h WSW\n- Visibility: 8 km\n- UV Index: 0\n- Location: Saint-Merri, Ile-de-France, France\n\n## 3-Day Forecast\n- 2026-12-08: Smoky haze, -0°C–4°C (avg 2°C), 0.0h sun\n- 2026-12-09: Patchy rain nearby, 4°C–11°C (avg 8°C), 0.0h sun\n- 2026-12-10: Patchy rain nearby, 9°C–11°C (avg 10°C), 0.0h sun"
+    },
+    {
+      "tool": "weather",
+      "args": {
+        "location": "Berlin"
+      },
+      "output": "## Current Weather in Berlin\n- Condition: Patchy light drizzle\n- Temperature: 6°C (42°F), feels like 2°C\n- Humidity: 92%\n- Wind: 17 km/h WNW\n- Visibility: 5 km\n- UV Index: 0\n- Location: Berlin, Berlin, Germany\n\n## 3-Day Forecast\n- 2026-12-08: Patchy rain nearby, -0°C–6°C (avg 3°C), 4.0h sun\n- 2026-12-09: Light rain, -0°C–6°C (avg 3°C), 0.0h sun\n- 2026-12-10: Light drizzle, 4°C–7°C (avg 6°C), 0.0h sun"
+    }
+  ]
+}

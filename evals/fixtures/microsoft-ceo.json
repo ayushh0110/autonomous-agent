@@ -1,0 +1,26 @@
+{
+  "case": "microsoft-ceo",
+  "calls": [
+    {
+      "tool": "wikipedia",
+      "args": {
+        "query": "Microsoft"
+      },
+      "output": "**Microsoft** (Wikipedia)\n\nMicrosoft Corporation is an American multinational technology conglomerate headquartered in Redmond, Washington. The company became influential in the rise of personal computers through software like Windows and has since expanded into areas such as Internet services, cloud computing, artificial intelligence, and video gaming, among others. A Big Tech company, Microsoft is the largest software company by revenue, one of the most valuable public companies, and one of the most valuable brands globally."
+    },
+    {
+      "tool": "wikipedia",
+      "args": {
+        "query": "Satya Nadella"
+      },
+      "output": "**Satya Nadella** (Wikipedia)\n\nSatya Narayana Nadella is an Indian-American business executive. He is the chairman and chief executive officer (CEO) of Microsoft, succeeding Steve Ballmer in 2014 as CEO and John W. Thompson in 2021 as chairman. Before becoming CEO, he was the executive vice president of Microsoft's cloud and enterprise group, responsible for building and running the company's computing platforms."
+    },
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "current CEO of Microsoft 2026"
+      },
+      "output": "[Result 1] [NEWS] Microsoft Ignite 2026: Nadella Says ‘We Have Work To Do’ After Massive Outage (CRN)\n‘Last week in some sense was really a reminder of how critical digital infrastructure is for the dial tone of the world,’ Microsoft CEO Satya Nadella said. Microsoft CEO Satya Nadella opened the tech ...\nSource: https://www.crn.com/news/ai/2026/microsoft-ignite-2026-nadella-says-we-have-work-to-do-on-digital-infrastructure\n\n[Result 2] [NEWS] Microsoft CEO Satya Nadella calls Outlook outage a 'perfect storm.' Here's what went wrong (CNBC)\nMonday - Friday, 6:00 - 7:00 PM ET Microsoft CEO Satya Nadella called last week's widespread Outlook outage a \"perfect storm\" caused by a previously undetected software bug. Nadella also discussed ...\nSource: https://www.cnbc.com/2026/11/18/microsoft-put-the-ai-threat-to-software-behind-it-then-came-the-outage.html\n\n[Result 3] [NEWS] Microsoft Ignite 2026: Empowering Human Ambition, Intelligence, and Trust (Microsoft)\nAt Microsoft Ignite 2026, Microsoft is unveiling new innovations across Copilot, AI agents, security, and cloud infrastructure. Microsoft Chairman and CEO Satya Nadella highlights three essential ...\nSource: https://news.microsoft.com/source/emea/2026/11/microsoft-ignite-2026-empowering-human-ambition-intelligence-and-trust/\n\n[Result 4] [NEWS] Microsoft’s CEO Says He’s “Extremely Sorry” for the Outlook Outage (24/7 Wall St)\nMicrosoft (MSFT) shrugged off Satya Nadella's \"extremely sorry\" apology for the day-long Outlook, Teams and Copilot outage, with shares closing up 0.4% at $508. Nadella blamed a hidden bug set off by ...\nSource: https://247wallst.com/investing/2026/11/19/microsofts-ceo-says-hes-extremely-sorry-for-the-outlook-outage/\n\n[Result 5] [NEWS] Microsoft (MSFT) AI Chief Says Trailing Frontier Models Is Deliberate (Guru Focus)\nMicrosoftCorp (NASDAQ: MSFT) AI chief Mustafa Suleyman said the company's AI models intentionally...\nSource: https://www.gurufocus.com/news/9243599/microsoft-msft-ai-chief-says-trailing-frontier-models-is-deliberate"
+    }
+  ]
+}

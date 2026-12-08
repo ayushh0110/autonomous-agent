@@ -12,327 +12,265 @@ pinned: false
 
 # 🤖 Autonomous AI Agent
 
-**A production-grade, multi-phase AI agent with adaptive planning, critic evaluation, semantic memory, and a fine-tuned tool router.**
+**An AI agent where the LLM is the brain and tools are its hands: it decides on every message whether to answer, which tools to call, or when to run parallel deep research, then checks its answers against the sources.**
 
-[Live Demo](https://autonomous-agent-one.vercel.app) · [Backend (HF Spaces)](https://huggingface.co/spaces/Ayush0110/autonomousagent) · [ToolForge Fine-Tuning](https://github.com/ayushh0110/toolforge)
+[Live Demo](https://autonomous-agent-one.vercel.app) · [Backend (HF Spaces)](https://huggingface.co/spaces/Ayush0110/autonomousagent) · [ToolForge (related: fine-tuned tool router)](https://github.com/ayushh0110/toolforge)
 
 </div>
 
 ---
 
-## Why This Exists
+## What it does
 
-Most AI "agents" are thin wrappers around a single LLM call. This project builds a **real agentic system** with:
-
-- A **Planner** that decomposes queries into executable steps
-- An **Executor** that runs each step through 9 real-world tools
-- A **Critic** that evaluates answers for grounding, completeness, and faithfulness
-- **Semantic memory** with hybrid retrieval (vector + keyword) that learns from every interaction
-- A **fine-tuned ToolForge router** (QLoRA, 86% accuracy) that can replace the heuristic classifier
-
-The result is an agent that can handle everything from "what's 15% of 2850?" to "plan a 5-day trip to Japan" — with full observability, structured traces, and self-improving answer quality.
+- **The LLM decides.** There is no router: on every message the model chooses to answer from its own knowledge, call one or more tools, or call `deep_research`. Native function calling, no hand-written JSON protocol.
+- **10 tools**: web search, a URL reader, weather, calculator, Wikipedia, dictionary, translation, unit conversion, date/time, and `deep_research`, which researches several topics of a big request in parallel and hands the notes back to the LLM.
+- **Remembers the conversation**: recent turns are sent with every request, so follow-ups like "and what about Osaka?" work, and a small user profile (name, preferences) is kept in the browser.
+- **Checks answers** against the tool results they came from, with a separate (stronger) critic model, and rewrites them when it finds unsupported claims.
+- **Streams progress** to the UI over Server-Sent Events: you see each tool call and research topic as it happens.
+- **Shows its free quota** in the header (how much of the shared Groq free tier is left, and when it frees up), and lets visitors **use their own Groq key** when the demo quota runs out.
+- **Is measured**: a versioned eval set checks the tools the LLM chooses and the answers it gives, with tool outputs recorded so runs are repeatable.
 
 ---
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        FastAPI Backend                              │
-│                                                                     │
-│  ┌──────────┐    ┌─────────────┐    ┌──────────────────────────┐   │
-│  │  Query    │───▶│  Classifier │───▶│  Planner (LLM-powered)   │   │
-│  │          │    │ (Heuristic / │    │  Decomposes into steps    │   │
-│  │          │    │  ToolForge)  │    └───────────┬──────────────┘   │
-│  │          │    └─────────────┘                │                   │
-│  │          │         │                         ▼                   │
-│  │          │    ┌────┴───┐         ┌──────────────────────────┐   │
-│  │          │    │Memory  │         │  Executor                 │   │
-│  │          │    │Retrieval│         │  ├─ Tool steps → Agent   │   │
-│  │          │    │(Hybrid)│         │  ├─ Reasoning steps       │   │
-│  │          │    └────────┘         │  ├─ Early stopping        │   │
-│  │          │                       │  └─ Dynamic plan adjust   │   │
-│  │          │                       └───────────┬──────────────┘   │
-│  │          │                                   │                   │
-│  │          │         ┌─────────────────────────┤                   │
-│  │          │         ▼                         ▼                   │
-│  │          │    ┌──────────┐         ┌───────────────┐            │
-│  │          │    │ Critic   │◀────────│  Synthesizer  │            │
-│  │          │    │ (5-axis  │         │  (Natural     │            │
-│  │          │    │  eval)   │────────▶│   language)   │            │
-│  │          │    └──────────┘  refine └───────────────┘            │
-│  │          │                                                       │
-│  └──────────┘    ┌─────────────────────────────────────────────┐   │
-│                  │  9 Tools: web_search, calculator, weather,   │   │
-│                  │  wikipedia, datetime, dictionary, translate,  │   │
-│                  │  unit_converter, web_reader                   │   │
-│                  └─────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────┘
-         ▲                                              │
-         │              HTTP / JSON API                  │
-         ▼                                              ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    React Frontend (Vite)                             │
-│  ├─ ChatUI with typing indicator + animated responses               │
-│  ├─ AgentPanel (live execution trace, tools used, confidence)       │
-│  ├─ Client-side memory (localStorage profile + sessionStorage)      │
-│  └─ FloatingBackground (glassmorphism, animated particles)          │
-└─────────────────────────────────────────────────────────────────────┘
+POST /chat  or  POST /chat/stream (SSE)
+ │
+ ├─ Memory analyzer (1 LLM call) ──────────────────── runs in parallel ──┐
+ │                                                                       │
+ ├─ ToolAgent — the LLM, with all 10 tools offered                       │
+ │    turn 1..N: LLM decides ─┬─ answer directly ───────────────► done   │
+ │                            ├─ call tools (weather, search, …)         │
+ │                            │    → results back as tool messages → …   │
+ │                            └─ call deep_research(goal, topics)        │
+ │                                 topics researched IN PARALLEL by a    │
+ │                                 research agent (same loop, basic      │
+ │                                 tools only) → notes back to the LLM   │
+ │                                 → the LLM writes the structured answer│
+ │                                                                       │
+ ├─ Critic (only if tools returned data)                                 │
+ │    grounded? ─ no ─► refine once ─► re-check                          │
+ │                                                                       │
+ └─ result + memory extraction ◄─────────────────────────────────────────┘
+        │
+        ▼
+React frontend (Vite)
+ ├─ ChatUI: sends the last 8 messages as history, reads the SSE stream
+ ├─ LiveProgress: tool calls / research topics / answer check as they happen
+ └─ AgentPanel: what the LLM chose, confidence, metrics and the full trace
 ```
+
+Every log line carries the request id (also returned to the client), including
+lines written from worker threads.
+
+### Typical cost per query
+
+| The LLM chose | LLM calls | Example |
+|---------------|-----------|---------|
+| answer directly | 1 (+1 analyzer) | "tell me a joke", "explain recursion", "what's my name?" |
+| tools | 2–4 (+1 analyzer) | "what's 15% of 2850?" → calculator → answer → check |
+| deep research | ~15–18 | "plan a 3-day trip to Lisbon" (15–40 s, topics in parallel) |
+
+Offering all tools costs about 1,300 extra prompt tokens per request, but no
+extra calls: the decision happens in the same call that answers.
+
+On Groq's free tier each key allows 8,000 tokens per minute and 200,000 per
+day. One deep research request needs more than a minute's worth, so its latency
+is mostly waiting for token budget. More keys (`GROQ_API_KEY_2` … `_9`) spread
+the load; when every key is out for longer than 30 s (for example the daily
+limit), requests fail fast with a "usage limit, try again in N minutes" answer.
+
+Measured on the eval set (58 cases): **96.6% pass**, the LLM picks the right
+mode (direct / tools / research) in 96% of cases, 3.5 LLM calls on average,
+median latency 1.1 s when answering directly, 3.5 s with tools and 37 s for deep
+research (see [evals/](evals/README.md)).
 
 ---
 
-## Features Deep-Dive
+## Components
 
-### 1. 🧠 Query Classification — Decision Layer
+### Tool agent — `app/agent/tool_agent.py`
+One loop built on the provider's native function calling (`tools`,
+`tool_choice`, parallel tool calls). No hand-written JSON protocol, and no
+router in front of it: the system prompt explains when to answer directly,
+when to use which tool, and when a request is big enough for `deep_research`.
 
-Every query is classified **before** any LLM call, using zero-cost regex heuristics:
+- Multiple tool calls in one turn execute concurrently, results keep call order.
+- Budgets: `MAX_AGENT_STEPS` LLM turns and `MAX_TOOL_CALLS` executions per run;
+  over-budget calls get an error result (every call id still gets a reply).
+- The last turn withholds tools so the model must answer.
+- Request-scoped cache for duplicate calls; malformed tool calls (Groq
+  `tool_use_failed`) are retried, then tools are withdrawn.
+- `web_reader` only accepts URLs that already appear in the conversation (from
+  the user or from search results), so the model can't fetch made-up links.
 
-| Decision | Example | What Happens |
-|----------|---------|--------------|
-| `direct_answer` | "Hi", "Explain recursion" | Skips planning + tools entirely → 1 LLM call |
-| `needs_search` | "Latest AI news", "Weather in Tokyo" | Full pipeline: plan → tool → synthesize → critique |
-| `memory_sufficient` | "What's my name?" (after telling it) | Answers from stored memory, no tools |
-| `autonomous_task` | "Plan a trip to Japan" | Delegates to AutonomousExecutor (multi-aspect) |
+### Critic — `app/agent/critic.py`
+Runs only when tools returned data, and checks the answer against exactly those
+results (grounding, faithfulness, completeness, specificity). A high-severity
+issue triggers one rewrite, which is checked again. It uses its own model
+(`GROQ_CRITIC_MODEL`, default `openai/gpt-oss-120b`) and **fails closed**: if the
+check can't run, the answer is reported as `unverified` instead of passing.
 
-**ToolForge upgrade**: The heuristic classifier can be replaced by a fine-tuned Qwen2.5-7B model (86.2% accuracy, trained on 1.1K synthetic tool-call traces). Toggle with `TOOLFORGE_ENABLED=true`.
+### Deep research — `app/agent/research.py`
+A tool like any other, which the LLM calls with a goal and the topics it wants
+researched (if it gives none, one LLM call proposes them). Each topic is
+researched in parallel by a research agent: the same tool-calling loop with
+the basic tools but not `deep_research`, so it can't recurse. Topics share one
+tool budget, and weak results are retried with a broader search. The notes go
+back to the answering LLM, which writes the final structured answer and works
+out the parts that follow from them (itinerary, budget totals,
+recommendation). Nested tool calls stream to the UI and appear in the trace.
 
-### 2. 📋 Adaptive Planner
+### Conversation context — `app/agent/context.py`
+System prompt + user profile + session context, then the last
+`MAX_HISTORY_TURNS` messages (truncated), then the query.
 
-The Planner decomposes queries into typed steps via LLM:
+### Memory
+- **Conversation history**: the last `MAX_HISTORY_TURNS` messages, sent by the browser with each request.
+- **Profile / session** (browser localStorage / sessionStorage), extracted from
+  each message by the memory analyzer and sent back as context.
 
-```json
-{
-  "plan": [
-    {"step": "Search for latest AI breakthroughs and announcements", "type": "tool"},
-    {"step": "Extract key developments from search results", "type": "reasoning"},
-    {"step": "Organize findings into a clear summary", "type": "reasoning"}
-  ]
-}
-```
+The server keeps no per-user state, so it can restart or scale without losing anything.
 
-- **Fast-path**: `direct_answer` and `memory_sufficient` skip the LLM planning call entirely
-- **Adaptive**: Plan length adjusts based on query complexity (1–5 steps)
-- **Validated**: Each step must have a specific subject + action verb (vague steps like "explore" are rejected)
+### Tools — `app/tools/`
 
-### 3. ⚡ Executor — Adaptive Execution Engine
-
-The Executor runs each plan step through the Agent with:
-
-- **Early stopping**: If an intermediate result is strong enough (200+ chars, 3+ entities, 2+ numbers), remaining reasoning steps are skipped
-- **Dynamic plan adjustment**: Trims redundant reasoning steps after strong tool results, or appends fallback reasoning after weak ones
-- **Weak-result recovery**: If a tool returns weak results, retries with a different query, then falls back to reasoning
-- **Request-scoped tool cache**: Prevents duplicate tool calls within a single request
-- **Context compression**: Previous step results are truncated (500–1500 chars) before injection
-
-### 4. 🔧 Agent Loop — Structured Tool Calling
-
-The core Agent runs a bounded loop (max 4 iterations, max 2 tool calls):
-
-```
-Step 1: LLM → tool_call("web_search", {"query": "..."})
-Step 2: Tool result → LLM → final_answer
-```
-
-Safety controls:
-- **Final step enforcement**: Last iteration forces `final_answer`, blocks tool calls
-- **Tool call limit**: Hard cap on tool invocations per request
-- **Parse retry**: If LLM outputs invalid JSON, feeds error back for one retry
-- **Invalid tool protection**: Unknown tools return structured errors, not crashes
-- **Reasoning visibility**: Every LLM decision includes a `reasoning` field (logged, never in API)
-
-### 5. 🔍 Critic — 5-Axis Answer Evaluation
-
-Every synthesized answer is evaluated by the Critic on **5 dimensions**:
-
-| Axis | What It Checks |
-|------|---------------|
-| **Grounding** | Are all claims supported by the step results? |
-| **Completeness** | Does the answer address every part of the query? |
-| **Specificity** | Does it include concrete details (names, numbers, dates)? |
-| **Redundancy** | Is it concise without unnecessary repetition? |
-| **Faithfulness** | Are there any hallucinated facts not in the results? |
-
-Each issue is **severity-tagged** (`high` / `medium` / `low`):
-- `high` → answer is refined (up to 2 iterations)
-- `low` → accepted as-is
-- **Regression guard**: refined answer must be ≥70% the length of the previous (prevents oversimplification)
-
-### 6. 💾 Semantic Memory — Hybrid RAG
-
-The memory system gives the agent **persistent context** across conversations:
-
-**Storage pipeline:**
-1. Every query runs through the **MemoryAnalyzer** (LLM-based fact extraction)
-2. Extracted facts pass through 4 quality gates:
-   - Confidence ≥ 0.8
-   - No speculative language ("maybe", "might", "someday")
-   - Valid intent type (profile: identity/preference/event, session: reference/task)
-   - Must have key + value
-3. Stored with critic confidence level (low → rejected, medium/high → stored)
-4. Deduplication: 80% token overlap → skip
-
-**Retrieval pipeline (two-stage hybrid):**
-1. **Stage 1 — Vector search**: `all-MiniLM-L6-v2` embeddings → cosine similarity → top 5 candidates
-2. **Stage 2 — Keyword re-rank**: Weighted Jaccard (0.8 facts + 0.2 summary) + synonym expansion + substring boost + time decay (48h half-life) + confidence multiplier
-3. **Blended score**: 0.6 × keyword + 0.4 × vector
-4. **Semantic dedup**: 80% overlap between results → keep higher-scoring one
-
-### 7. 🚀 Autonomous Executor — Goal-Driven Multi-Step Tasks
-
-Complex tasks like "plan a trip to Japan" or "compare React vs Vue" are handled by a separate execution engine:
-
-1. **Aspect decomposition**: LLM breaks the goal into prioritized aspects (e.g., flights, hotels, places, budget, itinerary)
-2. **Adaptive execution**: Each aspect is researched with tool calls, with retry + alternative query generation on failure
-3. **Coverage gate**: All required aspects must have data before synthesis — missing aspects trigger retry
-4. **Reasoning synthesis**: Budget breakdowns, comparisons, itineraries are synthesized from collected data
-5. **Structured output**: Final answer is organized by section headers, not flat paragraphs
-
-Limits: max 12 steps, max 6 tool calls, max 2 retries per aspect, max 7 aspects.
-
-### 8. 🔌 9 Integrated Tools
-
-| Tool | Source | What It Does |
+| Tool | Source | What it does |
 |------|--------|-------------|
-| `web_search` | DuckDuckGo | Search the internet for current information |
-| `web_reader` | httpx + BeautifulSoup | Extract content from specific URLs |
-| `weather` | OpenWeatherMap API | Current weather for any city |
-| `calculator` | Python `eval` (sandboxed) | Math expressions, sqrt, log, trig, etc. |
+| `web_search` | DuckDuckGo (ddgs) | Web and news search |
+| `web_reader` | httpx + readability | Extracts facts from a URL (blocks private/internal addresses) |
+| `weather` | wttr.in | Current weather + 3-day forecast |
+| `calculator` | AST evaluator | Arithmetic, roots, trig, logs, factorials (size-limited) |
 | `wikipedia` | Wikipedia API | Encyclopedic summaries |
 | `dictionary` | Free Dictionary API | Definitions, phonetics, examples |
 | `translate` | MyMemory API | Translation between 30+ languages |
-| `unit_converter` | Built-in conversion tables | Length, weight, temperature, volume, etc. |
-| `datetime` | Python `datetime` | Current time, timezone conversion, date math |
+| `unit_converter` | Built-in tables | Length, weight, temperature, volume, … |
+| `datetime` | Python `zoneinfo` | Current time, time zones, date differences |
+| `deep_research` | the tools above, in parallel | Researches several topics of a big request at once |
 
-All tools are registered via `ToolRegistry` with schema validation (required inputs, type checking) before execution.
+Each tool declares an input schema; the registry turns it into a
+function-calling definition, validates inputs and coerces numeric strings.
 
-### 9. 🎭 LLM Client — Smart Rate Limiting
+### Quota meter and own keys — `app/llm/quota.py`
+The header shows how much of the shared free tier is left. Groq reports
+requests per day exactly in its response headers, but tokens per day (the limit
+that usually runs out) only appear in 429 errors, so daily tokens are an
+estimate: the highest of tokens counted in the last 24 h, requests used today ×
+average tokens per request, and the exact figure from a recent 429. Stale keys
+are re-checked with one tiny request when the meter is opened. When every key
+is used up, the UI shows when the first one frees up (from Groq's own retry
+hint) and offers the visitor's own key.
 
-The Groq client includes production-grade resilience:
+A visitor's own key is stored only in their browser and sent as an
+`X-Groq-Api-Key` header with their requests. The server uses it for that
+request only (never the shared pool), never stores or logs it, and shows that
+key's own quota instead of the pool's.
 
-- **Multi-key rotation**: 5 API keys with most-rested-first selection (not round-robin)
-- **Proactive throttling**: 1s minimum gap per key (prevents 429s before they happen)
-- **Automatic retry**: Parses Groq's `Retry-After` header, falls back to exponential backoff
-- **Up to 5 retries** with key rotation on rate limit
-
-### 10. 🧪 ToolForge Integration — Fine-Tuned Tool Router
-
-The heuristic classifier (`classify_query()`) uses 200+ lines of regex patterns. [**ToolForge**](https://github.com/ayushh0110/toolforge) replaces it with a fine-tuned model:
-
-| Metric | Heuristic | ToolForge Model |
-|--------|:---------:|:---------------:|
-| Accuracy | ~75% | **86.2%** |
-| Approach | Regex patterns | QLoRA fine-tuned Qwen2.5-7B |
-| Training data | — | 1,173 synthetic examples (Gemini distillation) |
-| Ablation runs | — | 4 (tracked on W&B) |
-| Latency | 0ms (regex) | ~200ms (GPU inference) |
-
-The integration is a **feature flag** — set `TOOLFORGE_ENABLED=true` + provide the adapter path. Falls back gracefully if GPU/dependencies unavailable.
+### LLM client — `app/llm/groq_client.py`
+Multi-key rotation (most-rested key first) and thread-safe per-key throttling.
+On a 429 the key is benched for Groq's "try again in Xs" hint (with an
+exponential floor when parallel calls keep colliding) and the call moves to
+another key; it only waits when every key is benched. Counts calls per request.
 
 ---
 
-## Tech Stack
+## Evals
+
+```bash
+python -m evals.run_eval            # live LLM, replayed tool outputs
+python -m evals.run_eval --record   # refresh the recorded tool outputs
+```
+
+58 cases in 19 categories. Each one checks what the LLM chose (answer directly,
+which tools, or deep research), the tool arguments where they matter, and the
+answer content, including follow-ups that only work with conversation history.
+Network tools replay recorded outputs so runs are repeatable. See
+[evals/README.md](evals/README.md).
+
+---
+
+## Tech stack
 
 | Layer | Technology |
 |-------|-----------|
-| **Backend** | Python 3.12, FastAPI, Uvicorn |
-| **LLM** | Groq API (Llama 3.1 8B Instant) |
-| **Frontend** | React 19, Vite, vanilla CSS |
-| **Embeddings** | sentence-transformers (all-MiniLM-L6-v2) |
-| **Tool Router** | QLoRA fine-tuned Qwen2.5-7B (optional) |
-| **Deployment** | HuggingFace Spaces (Docker) + Vercel |
-| **Monitoring** | Structured logging, full execution traces |
+| **Backend** | Python 3.11+, FastAPI, Uvicorn |
+| **LLM** | Groq API: `openai/gpt-oss-20b` (answers), `openai/gpt-oss-120b` (critic) |
+| **Frontend** | React 19, Vite, Tailwind CSS, Framer Motion |
+| **Deployment** | Hugging Face Spaces (Docker) + Vercel |
 
 ---
 
-## Project Structure
+## Project structure
 
 ```
 autonomous-agent/
 ├── app/
-│   ├── main.py                    # FastAPI entrypoint
-│   ├── config.py                  # Settings from environment
+│   ├── main.py                    # FastAPI: /health, /chat, /chat/stream
+│   ├── config.py                  # Settings (every tunable from env)
+│   ├── logging_setup.py           # One handler, request id on every line
+│   ├── request_context.py         # Request id + usage counters (contextvars)
 │   ├── agent/
-│   │   ├── agent.py               # Core agent loop (4-step, 2-tool limit)
-│   │   ├── executor.py            # Planner-Executor pipeline
-│   │   ├── planner.py             # LLM-powered query decomposition
-│   │   ├── critic.py              # 5-axis answer evaluation
-│   │   ├── autonomous_executor.py # Goal-driven multi-step execution
-│   │   ├── memory_analyzer.py     # LLM-based fact extraction (4 quality gates)
-│   │   ├── parser.py              # Robust JSON parser for LLM outputs
-│   │   └── toolforge_router.py    # Fine-tuned model router (feature flag)
-│   ├── llm/
-│   │   └── groq_client.py         # Multi-key rotation + throttling
-│   ├── memory/
-│   │   ├── memory_store.py        # Hybrid RAG (vector + keyword)
-│   │   ├── embedding.py           # Sentence-transformer embeddings
-│   │   └── vector_store.py        # In-memory HNSW vector index
-│   ├── tools/                     # 9 tool implementations
-│   │   ├── registry.py            # Schema validation + execution
-│   │   ├── search_tool.py         # DuckDuckGo web search
-│   │   ├── web_reader.py          # URL content extraction
-│   │   ├── weather_tool.py        # OpenWeatherMap integration
-│   │   ├── calculator_tool.py     # Sandboxed math evaluation
-│   │   ├── wikipedia_tool.py      # Wikipedia summaries
-│   │   ├── dictionary_tool.py     # Word definitions
-│   │   ├── translation_tool.py    # Multi-language translation
-│   │   ├── unit_converter_tool.py # Unit conversion tables
-│   │   └── datetime_tool.py       # Timezone-aware date/time
-│   ├── services/
-│   │   └── agent_service.py       # Wires everything together
-│   └── schemas/
-│       └── request.py             # Pydantic request/response models
-├── frontend/                      # React + Vite
-│   └── src/
-│       ├── components/
-│       │   ├── ChatUI.jsx         # Chat interface
-│       │   ├── AgentPanel.jsx     # Live execution trace
-│       │   └── FloatingBackground.jsx # Animated particles
-│       └── services/              # API client
-├── tests/
-│   ├── test_agent_features.py     # Unit tests (agent, tools, memory)
-│   └── test_prompts.py            # Prompt-level regression tests
-├── Dockerfile                     # Production container
-├── Procfile                       # HuggingFace Spaces entrypoint
+│   │   ├── orchestrator.py        # LLM run → trace → critic gate
+│   │   ├── tool_agent.py          # Native function-calling loop
+│   │   ├── research.py            # deep_research tool: parallel topic research
+│   │   ├── critic.py              # Grounding check + refinement
+│   │   ├── context.py             # Message building (history, profile)
+│   │   ├── prompts.py             # Every prompt in one place
+│   │   ├── types.py               # PipelineResult, TraceStep, events
+│   │   ├── memory_analyzer.py     # Profile/session fact extraction
+│   │   └── jsonutil.py            # Lenient JSON parsing for LLM output
+│   ├── llm/groq_client.py         # Tool calling, key rotation, throttling, own keys
+│   ├── llm/quota.py               # Free-tier quota tracking for the meter
+│   ├── tools/                     # 9 tools + registry
+│   ├── services/agent_service.py  # Wiring, concurrent analyzer, SSE stream
+│   └── schemas/request.py         # Request/response models
+├── evals/                         # Eval cases, recorded fixtures, runner
+├── frontend/src/
+│   ├── components/                # ChatUI, LiveProgress, AgentPanel, QuotaWidget, background
+│   └── services/                  # chatApi (SSE client), apiKey, progress, memoryManager
+├── tests/                         # Unit + architecture tests, eval-set checks
+├── Dockerfile                     # Production container (HF Spaces)
 └── requirements.txt
 ```
 
 ---
 
-## Quick Start
+## Quick start
 
 ### Backend
 
 ```bash
-# Clone
 git clone https://github.com/ayushh0110/autonomous-agent.git
 cd autonomous-agent
-
-# Install
 pip install -r requirements.txt
 
-# Configure
-cp app/.env.example app/.env
-# Add your GROQ_API_KEY(s)
+# app/.env
+GROQ_API_KEY=...            # GROQ_API_KEY_2 … _9 are picked up for key rotation
 
-# Run
-uvicorn app.main:app --reload --port 7860
+uvicorn app.main:app --reload --port 8000
 ```
+
+Optional settings (env vars, defaults in brackets): `GROQ_MODEL`
+[openai/gpt-oss-20b], `GROQ_CRITIC_MODEL` [openai/gpt-oss-120b],
+`LLM_REASONING_EFFORT` [low], `MAX_AGENT_STEPS` [5], `MAX_TOOL_CALLS` [4],
+`MAX_HISTORY_TURNS` [8], `ANSWER_MAX_TOKENS` [3000], `CRITIC_ENABLED` [true],
+`MAX_REFINEMENTS` [1], `RESEARCH_PARALLELISM` [4], `RESEARCH_MAX_TOOL_CALLS` [8],
+`LOG_LEVEL` [INFO].
+See `app/config.py` for the full list.
 
 ### Frontend
 
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev        # proxies /api → http://127.0.0.1:8000
 ```
 
-### Enable ToolForge (optional, requires GPU)
+### Tests
 
 ```bash
-# In app/.env
-TOOLFORGE_ENABLED=true
-TOOLFORGE_ADAPTER_PATH=./checkpoints/qwen7b-r64-lr2e4/final
+python -m pytest                       # unit + architecture tests (offline)
+python -m pytest -m "not network"      # skip tests that call external APIs
 ```
 
 ---
@@ -343,9 +281,12 @@ TOOLFORGE_ADAPTER_PATH=./checkpoints/qwen7b-r64-lr2e4/final
 
 ```json
 {
-  "query": "What's the weather in Tokyo?",
-  "profile_context": [{"key": "name", "value": "Ayush"}],
-  "session_context": [{"intent": "task", "value": "trip planning"}]
+  "query": "and what about Osaka?",
+  "history": [
+    {"role": "user", "content": "What's the weather in Tokyo right now?"},
+    {"role": "assistant", "content": "It's 20 °C and sunny in Tokyo."}
+  ],
+  "profile_context": [{"key": "name", "value": "Sam"}]
 }
 ```
 
@@ -353,37 +294,78 @@ TOOLFORGE_ADAPTER_PATH=./checkpoints/qwen7b-r64-lr2e4/final
 
 ```json
 {
-  "response": "Hey! So Tokyo right now is around 18°C with clear skies...",
-  "source": "planner_executor",
+  "response": "Osaka is a bit cooler: 19 °C and cloudy, with light wind…",
+  "source": "agent",
+  "decision": "tools",
   "tools_used": ["weather"],
-  "steps_taken": 2,
-  "plan": ["Get weather data for Tokyo", "Format into conversational response"],
+  "plan": ["weather: Osaka", "Wrote the answer", "Checked against sources: high confidence"],
+  "trace": [{"kind": "tool", "label": "weather: Osaka", "tool": "weather",
+             "args": {"location": "Osaka"}, "output": "…", "ok": true}],
   "confidence": "high",
   "refinements": 0,
-  "memory_used": false,
-  "decision": "needs_search",
   "llm_calls": 4,
-  "early_stopped": false,
+  "tool_calls": 1,
   "cache_hits": 0,
+  "latency_ms": 3735,
+  "request_id": "014848a3",
   "memory_extraction": null
 }
 ```
 
+`decision` is what the LLM chose: `direct`, `tools` or `research`.
+`quota` is the free-tier status after the request (same shape as `GET /quota`).
+`confidence` is `high` / `medium` / `low` when the answer was checked against
+tool results, and `unverified` when there was nothing to check or the check failed.
+
+### `POST /chat/stream`
+
+Same request; responds with Server-Sent Events: `status`, `tool_call`,
+`tool_result`, and for deep research `plan` and `aspect` (tool events from
+inside research carry a `topic`), then `critic`, then `result` (the full
+response above) or `error`.
+
 ---
 
-## Development Phases
+### `GET /quota`
 
-| Phase | Focus | Key Addition |
+Free-tier status for the meter. Without a key it describes the shared keys;
+with an `X-Groq-Api-Key` header it validates that key (401 if Groq rejects it)
+and describes it instead.
+
+```json
+{
+  "mode": "shared",
+  "status": "ok",
+  "percent_left": 47,
+  "tokens": {"used": 741000, "limit": 1400000, "estimated": true},
+  "requests": {"used": 494, "limit": 7000, "keys_reporting": 7},
+  "keys": {"total": 7, "available": 7},
+  "available_in_s": 0,
+  "refill": "rolling_24h"
+}
+```
+
+`status` is `ok`, `low`, `limited` (some keys rate-limited) or `exhausted`
+(then `available_in_s` says when the first key frees up). `/chat` and
+`/chat/stream` also accept the `X-Groq-Api-Key` header.
+
+---
+
+## Development phases
+
+| Phase | Focus | Key addition |
 |-------|-------|-------------|
 | 1 | Foundation | FastAPI + Groq + basic agent loop |
-| 2 | Tool System | 9 tools + registry + schema validation |
-| 2.1 | Safety | Tool limits, final step enforcement, parse retry |
-| 3 | Planning | Planner-Executor pipeline + synthesis |
-| 3.2 | Quality | Critic (5-axis eval) + severity-aware refinement |
-| 4 | Intelligence | Query classifier, early stopping, dynamic planning, tool cache |
-| 5 | Memory | Hybrid RAG, memory analyzer, 4 quality gates |
+| 2 | Tool system | 9 tools + registry + schema validation |
+| 3 | Planning | Planner–Executor pipeline + synthesis |
+| 3.2 | Quality | Critic + severity-aware refinement |
+| 4 | Intelligence | Query classifier, tool cache |
+| 5 | Memory | Hybrid RAG, memory analyzer |
 | 6 | Autonomy | AutonomousExecutor for multi-step tasks |
-| 7 | Fine-Tuning | ToolForge integration (QLoRA Qwen2.5-7B router) |
+| 7 | Fine-tuning | ToolForge integration (QLoRA Qwen2.5-7B router) |
+| 8 | Re-architecture | Native tool calling replaces planner/executor, conversation history, grounded critic on its own model, SSE streaming, request-id logging, eval set; server-side semantic memory removed |
+| 9 | LLM as the brain | Regex router and ToolForge hook removed: the LLM decides every step; multi-part research became the `deep_research` tool |
+| 10 | Demo-ready | Free-quota meter in the UI, bring-your-own Groq key, rate-limit handling that respects daily limits |
 
 ---
 

@@ -93,10 +93,12 @@ class DateTimeTool(BaseTool):
             "timezone": {
                 "type": "string",
                 "description": "Timezone name or city (e.g. 'tokyo', 'ist', 'America/New_York'). Optional.",
+                "required": False,
             },
             "date": {
                 "type": "string",
                 "description": "A date in YYYY-MM-DD format for 'diff' calculations. Optional.",
+                "required": False,
             },
         }
 

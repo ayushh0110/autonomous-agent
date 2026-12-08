@@ -1,0 +1,12 @@
+{
+  "case": "gre-plan",
+  "calls": [
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "GRE study plan 8 weeks resources"
+      },
+      "output": "[Result 1] [WEB] GRE Study Plan 2026: 4, 8 and 12-Week Schedules\nFull day-by-day preparation schedules targeting 310, 320, and 330+ combined V+Q scores. Covers Verbal vocabulary building, Quantitative formula memorization, AWA preparation, adaptive section strategy, and the most effective free and paidresources.\nSource: https://www.fullpracticetests.com/gre/study-plan\n\n[Result 2] [WEB] GRE Study Plan: 8-Week Schedule for Your Target Score\nAn8-weekGREstudyplanwith daily tasks for Verbal, Quantitative, and Analytical Writing. Includes free formula sheet download.\nSource: https://fluentflash.com/guides/gre-study-plan\n\n[Result 3] [WEB] GRE Study Plan: How to Study in 4, 8 or 12 Weeks (2026 ...\nOct 18, 2026 ·How tostudyfor theGRE: start from a diagnostic mock, set a target for your field, pick a 4,8or 12weekplan, and split Quant, Verbal, vocabulary and mocks.\nSource: https://gremocktests.com/gre-study-plan\n\n[Result 4] [WEB] 2-Month GRE Study Plan: 8-Week Study Schedule (2026)\nMy free8-weekGREstudyplanbuilt on official ETS material: weekly tasks, daily vocab, when to take POWERPREP tests, and a 2-hours-a-day version.\nSource: https://vincekotchian.com/blog/gre/2-month-gre-study-plan/\n\n[Result 5] [WEB] GRE Study Plan: 8-Week Schedule for Verbal, Quant and Writing\nOct 31, 2026 ·Aneight-weekGREstudyplan: the test format and scoring, a week-by-week schedule for Verbal, Quant and Analytical Writing, and how to use practice tests.\nSource: https://gradmate.ai/blog/gre-study-plan-8-weeks"
+    }
+  ]
+}

@@ -42,3 +42,6 @@ best_adapter/
 *.safetensors
 *.bin
 *.pt
+
+# ── Eval reports ──
+evals/reports/

@@ -1,44 +1,21 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import AgentPanel from './AgentPanel'
+import LiveProgress from './LiveProgress'
+import { applyEvent, EMPTY_PROGRESS } from '../services/progress'
 import MemoryManager from '../services/memoryManager'
+import QuotaWidget, { QuotaBanner } from './QuotaWidget'
+import { buildHistory, fetchQuota, streamChat } from '../services/chatApi'
+import { clearApiKey, getApiKey, saveApiKey } from '../services/apiKey'
 
 /* ── Slide-up ease ──────────────────────────────────────── */
 const EASE_OUT = [0.25, 0.46, 0.45, 0.94]
 
-/* ══════════════════════════════════════════════════════════
-   Typing dots
-   ══════════════════════════════════════════════════════════ */
-function TypingIndicator() {
-  return (
-    <motion.div
-      className="flex items-start gap-3"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.35, ease: EASE_OUT }}
-    >
-      <div className="w-7 h-7 rounded-full bg-accent flex items-center justify-center
-                      text-[11px] text-white shrink-0">
-        ✦
-      </div>
-      <div className="card rounded-2xl rounded-tl-md px-4 py-3.5 flex items-center gap-1.5">
-        {[0, 1, 2].map((i) => (
-          <motion.span
-            key={i}
-            className="w-[5px] h-[5px] rounded-full bg-text-dim"
-            animate={{ opacity: [0.25, 0.7, 0.25], y: [0, -2.5, 0] }}
-            transition={{
-              duration: 1.3,
-              repeat: Infinity,
-              delay: i * 0.16,
-              ease: 'easeInOut',
-            }}
-          />
-        ))}
-      </div>
-    </motion.div>
-  )
+const CONFIDENCE_DOT = {
+  high: 'bg-emerald',
+  medium: 'bg-amber',
+  low: 'bg-rose',
+  unverified: 'bg-text-ghost',
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -98,11 +75,7 @@ function Message({ message, index, onViewInsights }) {
             {message.metadata.confidence && (
               <span
                 className={`w-[5px] h-[5px] rounded-full ${
-                  message.metadata.confidence === 'high'
-                    ? 'bg-emerald'
-                    : message.metadata.confidence === 'medium'
-                      ? 'bg-amber'
-                      : 'bg-rose'
+                  CONFIDENCE_DOT[message.metadata.confidence] || 'bg-text-ghost'
                 }`}
               />
             )}
@@ -178,14 +151,53 @@ export default function ChatUI() {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [progress, setProgress] = useState(EMPTY_PROGRESS)
   const [panelOpen, setPanelOpen] = useState(false)
   const [panelMeta, setPanelMeta] = useState(null)
+  const [quota, setQuota] = useState(null)
+  const [quotaOpen, setQuotaOpen] = useState(false)
+  const [apiKey, setApiKey] = useState(() => getApiKey())
   const messagesEndRef = useRef(null)
   const inputRef = useRef(null)
 
+  // ── Quota: on load, every 2 min while visible, and after each answer ──
+  const refreshQuota = useCallback(async (key = getApiKey()) => {
+    const result = await fetchQuota(key)
+    if (result.ok) setQuota(result.data)
+  }, [])
+
+  useEffect(() => {
+    refreshQuota()
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') refreshQuota()
+    }, 120_000)
+    return () => clearInterval(timer)
+  }, [refreshQuota])
+
+  const handleSaveKey = useCallback(async (key) => {
+    const result = await fetchQuota(key) // validates the key with Groq
+    if (!result.ok) {
+      return {
+        ok: false,
+        error: result.status === 401 ? 'Groq rejected this key.' : `Couldn't check the key (${result.error}).`,
+      }
+    }
+    saveApiKey(key)
+    setApiKey(key)
+    setQuota(result.data)
+    return { ok: true }
+  }, [])
+
+  const handleRemoveKey = useCallback(() => {
+    clearApiKey()
+    setApiKey(null)
+    setQuota(null)
+    refreshQuota(null)
+  }, [refreshQuota])
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, isLoading])
+  }, [messages, isLoading, progress])
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -206,55 +218,37 @@ export default function ChatUI() {
     const query = input.trim()
     if (!query || isLoading) return
 
+    // History = the conversation *before* this query.
+    const history = buildHistory(messages)
     setMessages((prev) => [...prev, { role: 'user', content: query }])
     setInput('')
     setIsLoading(true)
+    setProgress(EMPTY_PROGRESS)
 
     try {
       // Inject stored memory context into the request
       const profileContext = MemoryManager.getProfileForInjection()
       const sessionContext = MemoryManager.getSessionForInjection()
 
-      const API_BASE = import.meta.env.VITE_API_URL || '/api'
-      const res = await fetch(`${API_BASE}/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const data = await streamChat(
+        {
           query,
+          history,
           profile_context: profileContext.length > 0 ? profileContext : null,
           session_context: sessionContext.length > 0 ? sessionContext : null,
-        }),
-      })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const data = await res.json()
+        },
+        { onEvent: (event) => setProgress((prev) => applyEvent(prev, event)) },
+      )
 
       // Process memory extraction from the response
       if (data.memory_extraction) {
         MemoryManager.processExtraction(data.memory_extraction)
       }
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'agent',
-          content: data.response,
-          metadata: {
-            source: data.source,
-            tools_used: data.tools_used,
-            steps_taken: data.steps_taken,
-            plan: data.plan,
-            confidence: data.confidence,
-            refinements: data.refinements,
-            memory_used: data.memory_used,
-            memory_hits: data.memory_hits,
-            decision: data.decision,
-            llm_calls: data.llm_calls,
-            steps_skipped: data.steps_skipped,
-            early_stopped: data.early_stopped,
-            cache_hits: data.cache_hits,
-          },
-        },
-      ])
+      if (data.quota) setQuota(data.quota)
+
+      const { response, memory_extraction: _ignored, ...metadata } = data
+      setMessages((prev) => [...prev, { role: 'agent', content: response, metadata }])
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -262,10 +256,12 @@ export default function ChatUI() {
           role: 'agent',
           content: `Something went wrong — ${err.message}. Make sure the backend is running.`,
           metadata: null,
+          error: true,
         },
       ])
     } finally {
       setIsLoading(false)
+      setProgress(EMPTY_PROGRESS)
       inputRef.current?.focus()
     }
   }
@@ -277,7 +273,7 @@ export default function ChatUI() {
       <div className="relative w-full flex flex-col h-dvh max-w-2xl mx-auto" style={{ zIndex: 10 }}>
 
         {/* ── Header ── */}
-        <header className="header-glass flex items-center justify-between px-6 py-4 shrink-0">
+        <header className="header-glass relative z-20 flex items-center justify-between px-6 py-4 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-accent flex items-center justify-center
                           text-sm text-white shadow-sm shadow-accent/15">
@@ -293,14 +289,14 @@ export default function ChatUI() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <motion.div
-              className="w-[6px] h-[6px] rounded-full bg-emerald"
-              animate={{ opacity: [1, 0.3, 1] }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <span className="text-[11px] text-text-dim">Online</span>
-          </div>
+          <QuotaWidget
+            quota={quota}
+            apiKey={apiKey}
+            open={quotaOpen}
+            onOpenChange={setQuotaOpen}
+            onSaveKey={handleSaveKey}
+            onRemoveKey={handleRemoveKey}
+          />
         </header>
 
         {/* ── Messages ── */}
@@ -323,7 +319,7 @@ export default function ChatUI() {
           <AnimatePresence>
             {isLoading && (
               <div className="mt-5">
-                <TypingIndicator />
+                <LiveProgress progress={progress} />
               </div>
             )}
           </AnimatePresence>
@@ -333,6 +329,11 @@ export default function ChatUI() {
 
         {/* ── Input area ── */}
         <div className="shrink-0 px-6 pb-5 pt-2">
+          <AnimatePresence>
+            {!apiKey && quota?.mode === 'shared' && quota.status === 'exhausted' && (
+              <QuotaBanner quota={quota} onUseOwnKey={() => setQuotaOpen(true)} />
+            )}
+          </AnimatePresence>
           <form onSubmit={handleSubmit}>
             <div className="input-glass rounded-2xl flex items-center gap-3 px-5 py-2.5">
               <input
@@ -369,7 +370,7 @@ export default function ChatUI() {
           </form>
 
           <p className="text-center text-[10px] text-text-ghost mt-3 tracking-wide">
-            Groq · llama-3.1-8b-instant
+            Powered by Groq{apiKey ? ' · using your key' : ''}
           </p>
         </div>
       </div>

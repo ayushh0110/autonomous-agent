@@ -74,6 +74,7 @@ class TranslationTool(BaseTool):
             "from_lang": {
                 "type": "string",
                 "description": "Source language (name or code, e.g. 'english' or 'en'). Default: 'en'.",
+                "required": False,
             },
             "to_lang": {
                 "type": "string",
@@ -106,7 +107,7 @@ class TranslationTool(BaseTool):
             )
 
             if resp.status_code != 200:
-                return f"Translation API error (HTTP {resp.status_code})."
+                return f"Error: translation API returned HTTP {resp.status_code}."
 
             data = resp.json()
             response_data = data.get("responseData", {})
@@ -114,13 +115,13 @@ class TranslationTool(BaseTool):
             match_quality = response_data.get("match", 0)
 
             if not translated or translated == text:
-                return f"Could not translate from {from_lang} to {to_lang}."
+                return f"Error: could not translate from {from_lang} to {to_lang}."
 
             # Check for error responses
             status = data.get("responseStatus", 200)
             if status != 200:
                 error_msg = data.get("responseDetails", "Unknown error")
-                return f"Translation error: {error_msg}"
+                return f"Error: translation failed ({error_msg})."
 
             result = f"**{from_lang} → {to_lang}**\n\n"
             result += f"Original: {text}\n"
@@ -133,4 +134,4 @@ class TranslationTool(BaseTool):
 
         except Exception as exc:
             logger.warning("[TRANSLATE] Error: %s", exc)
-            return f"Error translating: {exc}"
+            return f"Error: translation failed ({exc})."

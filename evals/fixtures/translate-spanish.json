@@ -1,0 +1,14 @@
+{
+  "case": "translate-spanish",
+  "calls": [
+    {
+      "tool": "translate",
+      "args": {
+        "from_lang": "english",
+        "text": "thank you",
+        "to_lang": "spanish"
+      },
+      "output": "**english → spanish**\n\nOriginal: thank you\nTranslation: gracias"
+    }
+  ]
+}

@@ -17,6 +17,13 @@ class BaseTool(ABC):
     Subclasses define *name*, *description*, *input_schema*, and *run*.
     """
 
+    # Longest output the agent passes back to the LLM; None → the agent's default.
+    max_output_chars: int | None = None
+    # Name of an input that must be a URL already present in the conversation
+    # (given by the user or returned by an earlier tool). Stops the model from
+    # fetching URLs it made up.
+    known_url_arg: str | None = None
+
     @property
     @abstractmethod
     def name(self) -> str:
@@ -52,6 +59,32 @@ class BaseTool(ABC):
             "name": self.name,
             "description": self.description,
             "input_schema": self.input_schema,
+        }
+
+    def function_spec(self) -> dict[str, Any]:
+        """Return the tool as an OpenAI/Groq function-calling definition.
+
+        Every input is required unless its spec sets ``"required": False``.
+        """
+        properties: dict[str, Any] = {}
+        required: list[str] = []
+        for key, spec in self.input_schema.items():
+            properties[key] = {
+                k: v for k, v in spec.items() if k in ("type", "description", "enum", "items")
+            }
+            if spec.get("required", True):
+                required.append(key)
+        return {
+            "type": "function",
+            "function": {
+                "name": self.name,
+                "description": self.description,
+                "parameters": {
+                    "type": "object",
+                    "properties": properties,
+                    "required": required,
+                },
+            },
         }
 
     @abstractmethod

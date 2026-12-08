@@ -1,0 +1,26 @@
+{
+  "case": "react-vs-vue",
+  "calls": [
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "React vs Vue comparison 2026 features performance popularity"
+      },
+      "output": "[Result 1] [NEWS] Best AI Chatbot Services in 2026 Compared: Pricing, Features, and Performance (techtimes)\nThe AI chatbot market in 2026 is highly competitive, making a clear AI chatbot comparison essential for understanding differences in pricing, features, and performance. Modern AI chatbot services now ...\nSource: https://www.techtimes.com/articles/317244/20260526/best-ai-chatbot-services-2026-compared-pricing-features-performance.htm\n\n[Result 2] [WEB] Vue vs. React in 2026: How to pick the right framework - Vercel\nJul 9,2026·CompareVueandReacton architecture, reactivity,performance, and tooling to pick the right frontend framework in2026.\nSource: https://vercel.com/i/vue-vs-react\n\n[Result 3] [WEB] Choosing Vue vs React: 2026 Comparison & Performance Benchmarks\nApr 27,2026·Discover the raw truth ofVuevsReactin2026. Learn why Vue is 36% faster in DOM manipulation and whyReactdominates AI-integrated apps. Get benchmarks, expert verdicts, and Strapi v5 integration tips.\nSource: https://www.pravaahconsulting.com/post/react-vs-vue\n\n[Result 4] [WEB] React vs Vue 2026: A Straight Comparison to Help You Pick One\nMay 9,2026·ReactvsVue2026— which framework should you learn or build with? Thiscomparisoncoversperformance, learning curve, job market, ecosystem, and when to choose each one.\nSource: https://datawider.com/react-vs-vue-2026\n\n[Result 5] [WEB] React vs Vue — In-Depth Comparison for 2026 | TechLogHub\nOct 16,2026·DetailedcomparisonofReactandVue.jscoveringperformance, ecosystem, learning curve, community support, and when to choose each framework.\nSource: https://techloghub.com/compare/react-vs-vue"
+    },
+    {
+      "tool": "web_reader",
+      "args": {
+        "url": "https://vercel.com/i/vue-vs-react"
+      },
+      "output": "Error: Failed to fetch page — Page too large (limit 500,000 bytes)"
+    },
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "Vue vs React 2026 performance benchmarks 36% faster DOM"
+      },
+      "output": "[Result 1] [WEB] Choosing Vue vs React: 2026 Comparison & Performance Benchmarks\nApr 27,2026·Discover the raw truth ofVuevsReactin2026. Learn why Vue is36%fasterinDOMmanipulation and why React dominates AI-integrated apps. Getbenchmarks, expert verdicts, and Strapi v5 integration tips.\nSource: https://www.pravaahconsulting.com/post/react-vs-vue\n\n[Result 2] [WEB] Vue vs React Performance Benchmark: Which Frontend Framework ...\nDiscover the latestVuevsReactperformancebenchmarkfor2026. Compare rendering speed,DOMupdates, memory usage, bundle size, SSR capabilities, and SEO performance to determine which frontend framework is best for your next web application.\nSource: https://www.leavesnet.com/articles/197\n\n[Result 3] [WEB] Vue vs. React in 2026: How to pick the right framework - Vercel\nJul 9,2026·CompareVueandReacton architecture, reactivity,performance, and tooling to pick the right frontend framework in2026.\nSource: https://vercel.com/i/vue-vs-react\n\n[Result 4] [WEB] React vs Vue: Safer Default vs Faster to Learn\nMar 22,2026·Reactis the safer default for most teams, andVueis the better pick when a gentle learning curve, a small team and fast delivery matter more than ecosystem breadth.Reacthas the larger ecosystem, the bigger talent pool,ReactNative for mobile and the most mature AI tooling.\nSource: https://tech-insider.org/react-vs-vue-2026/\n\n[Result 5] [WEB] Vue vs React: Which Framework Should You Choose in 2026? - Trio\nOct 30,2026·Vue3.5 shipped Vapor Mode, which bypasses the VirtualDOMfor eligible components and delivers up to36%DOMmanipulationperformancegains. For fintech frontends specifically,React’s larger ecosystem and stronger job market make it the default choice for large, complex applications.\nSource: https://trio.dev/vue-vs-react/"
+    }
+  ]
+}

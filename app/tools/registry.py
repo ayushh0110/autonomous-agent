@@ -37,6 +37,13 @@ class ToolRegistry:
         """Return schemas for all registered tools (for prompt injection)."""
         return [tool.schema() for tool in self._tools.values()]
 
+    def function_specs(self) -> list[dict[str, Any]]:
+        """Return all tools as function-calling definitions for the LLM API."""
+        return [tool.function_spec() for tool in self._tools.values()]
+
+    def get(self, name: str) -> BaseTool | None:
+        return self._tools.get(name)
+
     def has_tool(self, name: str) -> bool:
         return name in self._tools
 
@@ -59,8 +66,16 @@ class ToolRegistry:
             return f"Error: {msg}"
 
         # ── Validate required inputs ──
+        # A schema key is required unless its spec sets "required": False.
         schema = tool.input_schema
-        missing = [key for key in schema if key not in tool_input]
+        tool_input = {
+            k: v for k, v in tool_input.items()
+            if not (v is None and schema.get(k, {}).get("required", True) is False)
+        }
+        missing = [
+            key for key, spec in schema.items()
+            if spec.get("required", True) and tool_input.get(key) is None
+        ]
         if missing:
             msg = f"Missing required input(s) for '{tool_name}': {missing}"
             logger.error(msg)
@@ -69,7 +84,9 @@ class ToolRegistry:
         # ── Type validation (lightweight) ──
         for key, spec in schema.items():
             expected_type = spec.get("type", "string")
-            value = tool_input.get(key)
+            value = self._coerce(tool_input.get(key), expected_type)
+            if key in tool_input:
+                tool_input[key] = value
             if value is not None and not self._check_type(value, expected_type):
                 msg = (
                     f"Invalid type for '{tool_name}.{key}': "
@@ -96,6 +113,19 @@ class ToolRegistry:
     # ── Helpers ──
 
     @staticmethod
+    def _coerce(value: Any, expected: str) -> Any:
+        """Convert numeric strings for number/integer inputs ("5" → 5.0)."""
+        if isinstance(value, str) and expected in ("number", "integer"):
+            try:
+                number = float(value.strip())
+            except ValueError:
+                return value
+            if expected == "integer" and number.is_integer():
+                return int(number)
+            return number if expected == "number" else value
+        return value
+
+    @staticmethod
     def _check_type(value: Any, expected: str) -> bool:
         """Lightweight type check based on schema type strings."""
         type_map = {
@@ -103,6 +133,8 @@ class ToolRegistry:
             "integer": int,
             "number": (int, float),
             "boolean": bool,
+            "array": list,
+            "object": dict,
         }
         expected_cls = type_map.get(expected)
         if expected_cls is None:

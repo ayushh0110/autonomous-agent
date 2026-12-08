@@ -1,0 +1,19 @@
+{
+  "case": "world-cup-2022",
+  "calls": [
+    {
+      "tool": "wikipedia",
+      "args": {
+        "query": "2022 FIFA World Cup winner"
+      },
+      "output": "**2026 FIFA World Cup knockout stage** (Wikipedia)\n\n\n\n\nThe knockout stage of the 2026 FIFA World Cup was the second and final stage of the competition, following the group stage. Played from June 28 to July 19, 2026, the knockout stage ended with the final, held at MetLife Stadium in East Rutherford, New Jersey. The top two teams from each of the twelve groups, along with the best eight third-place teams, advanced to the knockout stage to compete in a single-elimination tournament. There were 32 matches in the knockout stage, including a match for third place."
+    },
+    {
+      "tool": "web_search",
+      "args": {
+        "query": "2022 FIFA World Cup winner"
+      },
+      "output": "[Result 1] [WEB] FIFA World Cup Qatar 2022™\nWe look at how the Argentina midfielder ... to win theFIFAYoung Player award at Qatar2022. ...\nSource: /go/v1/AYumuW6aAeVfaxfifAFuRuZCLPS5kDOR7StOfw1ogm9DfI3PkVCAMTDFNzzSl8Vtd7RhRdQfaK4GnkZaU9h8N90_VAKr5uFM1LdG5dg9PPm0Yz8DtG5Yz-fh3rVf1f4QtUH205E1n5l3HSBvTf8T8Hjd9Z4OGbdozJWRkJVnwla22Kx5rW4FmmC--DI5hdnEzuTld3taTPdFFWW8maKJ0kUz9FCjymFOgQJkjogM\n\n[Result 2] [WEB] 2022 FIFA World Cup | Qatar, Controversy, Stadiums, Winner, & Final | Britannica\n4 weeks ago -Argentina celebrating its 2022 World Cup victoryTeam captain Lionel Messi (holding trophy) and other members of Argentina's national…\nSource: /go/v1/AYumuW6aAeVfaxfifAFuRuZCLPS5kDOR7StOfw1ogzZB0DQnZFs9DpNXe_de5WuPkj_V_8K2IGfiHEiTIyCjLBNiuL0tJ2I99OV7blmY8sM51c54xu5Id_Lo2PmujqhVD_CeRfbBEkaZSXveF3rwDdWf4ar28B_NnAjavRoeD22I084eV2P6x6fK2GAVxmKvcmTePoT-uLSdGtTY3YJsj-6d6nJBWgw\n\n[Result 3] [WEB] 2022 Qatar FIFA Football World Cup History, Winners, Runners-Up\nHistory of 2022 FIFA World Cup: football 2022Qatar World Cup Winner (Argentina)and Runner-up (France).\nSource: /go/v1/AYumuW6aAeVfaxfifAFuRuZCLPS5kDOR7StOfw1ohC5wz5XFrKkbt5f65H-nBznLhrTtbjav-5QBnQTAmamSHC8pWUjaVLoqzavekcwblNC-HLkZ1-6L-Vcbkcd1RQ809CyO2_DYGWwD_lCrX4koULCGcv_mAqo2xNWRpUmLbdH6KfOfAle9l6rG59xUamTk20qIFEGLqER_HBrmyERWQax2fR4KhAFQY9aNhnY8KWGcl_5J9wNil6GteC-GPnNfQjshAQ\n\n[Result 4] [WEB] Who won the last FIFA World Cup? How Lionel Messi led his team to victory in 2022 | cbs8.com\nArgentina won the 2022 FIFA World Cupafter defeating France in a dramatic penalty shootout, giving Lionel Messi his first title.\nSource: /go/v1/AYumuW6aAeVfaxfifAFuRuZCLPS5kDOR7StOfw1ohdFJVSQWzR9AIT8Gd-hGBY7e8Fs0oo1SrhkIahHwRCShKj4RACjDppkrsJui8xrm7A6X6Rqzx0WF59QvyM4elPfnwMvEiBb6XQinV81oQpRsq8-9oWBGhMlhroN0b__WMPOZrki_vFfKxRzlfwCuIYHUHMJFOXdUMpwac6oh1131g7ITeHE99dBCJdKzr02itINWuITCUtovjW8Xm-YMZPsWrEzBOkhn2_lrpNkl4KQPvHM3_qEY7U5pOuB8kyz2ZMAcemICjH2cgGG-kg7gvnxhDk0mkexkjXQwHUpYn4FhcoZxgAk\n\n[Result 5] [WEB] 2022 FIFA World Cup Recap: Results, Iconic Kits & What's Different in 2026\nThe FIFA World Cup Qatar 2022™ ended withArgentina lifting their third title, Lionel Messi finally winning the trophy that had eluded him for four…\nSource: /go/v1/AYumuW6aAeVfaxfifAFuRuZCLPS5kDOR7StOfw1ohm0YaQ9LYWHJhVW1PnBETMOZsWBHTBc_mIZzuKzIidMvVQ9vJ9WBZAuarWqG2HidELdaV5BsxGH9FUk5JnYe3kdBAkUFgWh05G5-mzlzq0dgKxBQG-wrG7Yx8FIlfl2DWiPycczRQhCb7xWNtfOclDQt2DnA2lUGRz0LCHaAF1Ooa80in5KxUgM"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "case": "summarize-url",
+  "calls": [
+    {
+      "tool": "web_reader",
+      "args": {
+        "url": "https://www.python.org/about/"
+      },
+      "output": "Content extracted from: https://www.python.org/about/\n- Python can be easy to pick up whether you're a first time programmer or you're experienced with other languages. The following pages are a useful first step to get on your way writing programs with Python!\n- The community hosts conferences and meetups, collaborates on code, and much more. Python's documentation will help you along the way, and the mailing lists will keep you in touch.\n- hosts thousands of third-party modules for Python. Both Python's standard library and the community-contributed modules allow for endless possibilities.\n- Python is developed under an OSI-approved open source license, making it freely usable and distributable, even for commercial use. Python's license is administered by the"
+    }
+  ]
+}

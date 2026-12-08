@@ -11,8 +11,10 @@ Returns concise bullet-point facts extracted from the page content.
 
 from __future__ import annotations
 
+import ipaddress
 import logging
 import re
+import socket
 from typing import Any
 
 import httpx
@@ -24,6 +26,7 @@ logger = logging.getLogger(__name__)
 # ── Constants ──────────────────────────────────────────────────────────────
 
 _TIMEOUT = 10.0               # seconds
+_MAX_REDIRECTS = 5
 _MAX_CONTENT_BYTES = 500_000  # reject very large pages (500 KB)
 _MAX_TEXT_CHARS = 15_000      # truncate extracted text before processing
 _MAX_FACTS = 10               # max bullet-point facts to return
@@ -42,9 +45,46 @@ _BLOCKED_EXTENSIONS = frozenset({
 })
 
 
+# ── SSRF protection ────────────────────────────────────────────────────────
+
+def _is_public_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    """True only for globally routable unicast addresses."""
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    return ip.is_global and not ip.is_multicast
+
+
+def _ensure_public_url(url: httpx.URL) -> None:
+    """Reject URLs that point at localhost, private networks or metadata IPs.
+
+    Resolves the hostname and checks every address it maps to. Note that a
+    DNS answer could still change between this check and the connection
+    (DNS rebinding); this blocks the direct cases.
+    """
+    if url.scheme not in ("http", "https"):
+        raise ValueError(f"Unsupported URL scheme: {url.scheme!r}")
+
+    host = url.host
+    if not host:
+        raise ValueError("URL has no host")
+
+    port = url.port or (443 if url.scheme == "https" else 80)
+    try:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        raise ValueError(f"Could not resolve host {host!r}") from exc
+
+    for info in infos:
+        address = info[4][0].split("%", 1)[0]  # drop IPv6 zone id
+        if not _is_public_ip(ipaddress.ip_address(address)):
+            raise ValueError(f"Blocked non-public address for host {host!r}")
+
+
 # ── Tool class ─────────────────────────────────────────────────────────────
 
 class WebReaderTool(BaseTool):
+    known_url_arg = "url"  # only URLs from the user or from search results
+
     """Fetch a web page and extract its main content as clean text."""
 
     @property
@@ -125,7 +165,13 @@ class WebReaderTool(BaseTool):
 
     @staticmethod
     def _fetch(url: str) -> str:
-        """Fetch page HTML via httpx with timeout and size limits."""
+        """Fetch page HTML via httpx with timeout and size limits.
+
+        Redirects are followed manually so every hop is checked against
+        ``_ensure_public_url`` (blocks localhost, private networks and
+        cloud metadata endpoints). The body is streamed and abandoned as
+        soon as it exceeds ``_MAX_CONTENT_BYTES``.
+        """
         headers = {
             "User-Agent": _USER_AGENT,
             "Accept": (
@@ -135,30 +181,45 @@ class WebReaderTool(BaseTool):
             "Accept-Language": "en-US,en;q=0.9",
         }
 
-        with httpx.Client(
-            timeout=_TIMEOUT,
-            follow_redirects=True,
-            max_redirects=5,
-        ) as client:
-            response = client.get(url, headers=headers)
-            response.raise_for_status()
+        current = httpx.URL(url)
+        with httpx.Client(timeout=_TIMEOUT, follow_redirects=False) as client:
+            for _ in range(_MAX_REDIRECTS + 1):
+                _ensure_public_url(current)
 
-            # Verify content-type is HTML
-            content_type = response.headers.get("content-type", "")
-            if (
-                "text/html" not in content_type
-                and "application/xhtml" not in content_type
-            ):
-                raise ValueError(f"Non-HTML content type: {content_type}")
+                with client.stream("GET", current, headers=headers) as response:
+                    if response.is_redirect:
+                        location = response.headers.get("location")
+                        if not location:
+                            raise ValueError("Redirect without a Location header")
+                        current = current.join(location)
+                        continue
 
-            # Reject oversized pages
-            if len(response.content) > _MAX_CONTENT_BYTES:
-                raise ValueError(
-                    f"Page too large: {len(response.content):,} bytes "
-                    f"(limit {_MAX_CONTENT_BYTES:,})"
-                )
+                    response.raise_for_status()
 
-            return response.text
+                    # Verify content-type is HTML
+                    content_type = response.headers.get("content-type", "")
+                    if (
+                        "text/html" not in content_type
+                        and "application/xhtml" not in content_type
+                    ):
+                        raise ValueError(f"Non-HTML content type: {content_type}")
+
+                    # Reject oversized pages without downloading them fully
+                    body = bytearray()
+                    for chunk in response.iter_bytes():
+                        body.extend(chunk)
+                        if len(body) > _MAX_CONTENT_BYTES:
+                            raise ValueError(
+                                f"Page too large (limit {_MAX_CONTENT_BYTES:,} bytes)"
+                            )
+
+                    encoding = response.charset_encoding or "utf-8"
+                    try:
+                        return body.decode(encoding, errors="replace")
+                    except LookupError:
+                        return body.decode("utf-8", errors="replace")
+
+        raise ValueError(f"Too many redirects (limit {_MAX_REDIRECTS})")
 
     # ── Content extraction ─────────────────────────────────────────────
 

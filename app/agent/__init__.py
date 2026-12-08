@@ -1,26 +1,21 @@
-"""Agent package — core agent, planner, executor, critic, and decision layer."""
+"""Agent package: the tool-calling agent, deep research, critic and orchestrator."""
 
-from app.agent.agent import Agent, AgentResult, QueryDecision, classify_query
-from app.agent.planner import Planner, PlanStep
-from app.agent.executor import Executor, PlannerExecutorResult, ExecutionMetrics
-from app.agent.critic import Critic, CriticResult, CriticIssue
-from app.agent.toolforge_router import toolforge_classify, is_toolforge_available
+from app.agent.critic import Critic, CriticIssue, CriticResult
+from app.agent.orchestrator import Orchestrator
+from app.agent.research import DeepResearch, DeepResearchTool
+from app.agent.tool_agent import AgentRun, ToolAgent, ToolCallRecord
+from app.agent.types import PipelineResult, TraceStep
 
 __all__ = [
-    "Agent",
-    "AgentResult",
-    "QueryDecision",
-    "classify_query",
-    "toolforge_classify",
-    "is_toolforge_available",
-    "Planner",
-    "PlanStep",
-    "Executor",
-    "PlannerExecutorResult",
-    "ExecutionMetrics",
+    "AgentRun",
     "Critic",
-    "CriticResult",
     "CriticIssue",
+    "CriticResult",
+    "DeepResearch",
+    "DeepResearchTool",
+    "Orchestrator",
+    "PipelineResult",
+    "ToolAgent",
+    "ToolCallRecord",
+    "TraceStep",
 ]
-
-

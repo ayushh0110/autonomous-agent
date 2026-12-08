@@ -1,0 +1,12 @@
+{
+  "case": "what-is-gdp",
+  "calls": [
+    {
+      "tool": "wikipedia",
+      "args": {
+        "query": "GDP"
+      },
+      "output": "**Gross domestic product** (Wikipedia)\n\nGross domestic product (GDP) is a monetary measure of the total market value of all of the final goods and services which are produced and rendered during a specific period of time by a country or countries. GDP is often used to measure the economic activity of a country or region. The major components of GDP are consumption, government spending, net exports, and investment. Changing any of these factors can increase the size of the economy. For example, population growth through mass immigration can raise consumption and demand for public services, thereby contributing to GDP growth. However, GDP is not a measure of overall standard of living or well-being, as it does not account for how income is distributed among the population."
+    }
+  ]
+}

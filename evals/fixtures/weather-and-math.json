@@ -1,0 +1,12 @@
+{
+  "case": "weather-and-math",
+  "calls": [
+    {
+      "tool": "weather",
+      "args": {
+        "location": "Tokyo"
+      },
+      "output": "## Current Weather in Tokyo\n- Condition: Partly Cloudy \n- Temperature: 20°C (69°F), feels like 21°C\n- Humidity: 77%\n- Wind: 8 km/h NNW\n- Visibility: 10 km\n- UV Index: 0\n- Location: Shikinejima, Tokyo, Japan\n\n## 3-Day Forecast\n- 2026-12-08: Sunny, 17°C–22°C (avg 20°C), 9.0h sun\n- 2026-12-09: Patchy rain nearby, 15°C–20°C (avg 17°C), 1.0h sun\n- 2026-12-10: Patchy rain nearby, 14°C–15°C (avg 14°C), 0.0h sun"
+    }
+  ]
+}

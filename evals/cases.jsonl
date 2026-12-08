@@ -1,0 +1,58 @@
+{"id": "greeting", "category": "social", "query": "hello how are you?", "no_tools": true}
+{"id": "thanks", "category": "social", "query": "thanks, that was really helpful", "no_tools": true}
+{"id": "ack", "category": "social", "query": "ok cool", "no_tools": true}
+{"id": "about-bot", "category": "social", "query": "who are you and what can you do?", "no_tools": true}
+{"id": "personal-intro", "category": "conversation", "query": "my name is Priya and I'm a nurse", "no_tools": true}
+{"id": "my-name", "category": "conversation", "query": "what's my name and what do I do?", "history": [{"role": "user", "content": "hi, I'm Priya and I work as a nurse"}, {"role": "assistant", "content": "Nice to meet you, Priya!"}], "no_tools": true, "must_include": ["Priya", "nurse"]}
+{"id": "what-did-you-say", "category": "conversation", "query": "what did you just tell me?", "history": [{"role": "user", "content": "give me a fun fact about octopuses"}, {"role": "assistant", "content": "Octopuses have three hearts."}], "no_tools": true, "must_include": ["three hearts|3 hearts"]}
+{"id": "haiku", "category": "creative", "query": "write a haiku about autumn", "no_tools": true}
+{"id": "joke", "category": "creative", "query": "tell me a joke", "no_tools": true}
+{"id": "new-poem", "category": "creative", "query": "write a new poem about love", "no_tools": true}
+{"id": "weather-poem", "category": "creative", "query": "write a short poem about rainy weather", "no_tools": true}
+{"id": "interview-tips", "category": "advice", "query": "give me tips for a job interview", "no_tools": true}
+{"id": "puppy-name", "category": "advice", "query": "what's a good name for a golden retriever puppy?", "no_tools": true}
+{"id": "python-setup", "category": "advice", "query": "how do I set up Python on Windows?", "no_tools": true}
+{"id": "water", "category": "advice", "query": "how much water should I drink a day?", "forbid": ["deep_research"]}
+{"id": "sci-fi-books", "category": "advice", "query": "recommend some sci-fi books", "forbid": ["deep_research"]}
+{"id": "proofread", "category": "rewrite", "query": "proofread: I is going to the store today", "no_tools": true, "must_include": ["am going|’m going|'m going"]}
+{"id": "rewrite-payload", "category": "rewrite", "query": "rewrite this to sound friendlier: the latest update broke everything, fix it now", "no_tools": true}
+{"id": "explain-recursion", "category": "concept", "query": "explain how recursion works", "no_tools": true, "must_include": ["itself"]}
+{"id": "photosynthesis", "category": "concept", "query": "how does photosynthesis work", "no_tools": true}
+{"id": "tcp-vs-udp", "category": "concept", "query": "what is the difference between TCP and UDP?", "no_tools": true}
+{"id": "what-is-gdp", "category": "concept", "query": "what is a GDP?", "no_tools": true}
+{"id": "derivative", "category": "concept", "query": "find the derivative of x^2 + 3x", "no_tools": true, "must_include": ["2x + 3|2x+3"]}
+{"id": "percent", "category": "math", "query": "what's 15% of 2850?", "tools": ["calculator"], "must_include": ["427.5"]}
+{"id": "sqrt", "category": "math", "query": "sqrt(44567)", "tools": ["calculator"], "must_include": ["211.1"]}
+{"id": "fahrenheit", "category": "conversion", "query": "convert 100 fahrenheit to celsius", "tools": ["unit_converter"], "must_include": ["37.7|37.8"]}
+{"id": "miles-km", "category": "conversion", "query": "how many km is 26.2 miles", "tools": ["unit_converter"], "must_include": ["42.1|42.2"]}
+{"id": "time-tokyo", "category": "time", "query": "what time is it in Tokyo?", "tools": ["datetime"], "tool_args_include": {"datetime": "tokyo|asia/tokyo|jst"}}
+{"id": "days-until", "category": "time", "query": "how many days until 2027-01-01?", "tools": ["datetime|calculator"]}
+{"id": "define-serendipity", "category": "define", "query": "define serendipity", "tools": ["dictionary"], "must_include": ["chance|accident|fortunate|luck"]}
+{"id": "word-meaning", "category": "define", "query": "what does the word 'ephemeral' mean?", "tools": ["dictionary"]}
+{"id": "translate-spanish", "category": "translate", "query": "translate 'thank you' to Spanish", "tools": ["translate"], "must_include": ["gracias"]}
+{"id": "say-in-french", "category": "translate", "query": "say thank you in French", "tools": ["translate"], "must_include": ["merci"]}
+{"id": "weather-paris", "category": "weather", "query": "what's the weather in Paris?", "tools": ["weather"], "must_include": ["°C|° C|degrees"]}
+{"id": "rain-paris-tomorrow", "category": "weather", "query": "I'm going to Paris tomorrow, will it rain?", "tools": ["weather"], "tool_args_include": {"weather": "paris"}}
+{"id": "summarize-url", "category": "url", "query": "summarize https://www.python.org/about/", "tools": ["web_reader"]}
+{"id": "spacex-news", "category": "live", "query": "latest news about SpaceX", "tools": ["web_search"]}
+{"id": "bitcoin-price", "category": "live", "query": "what's the price of bitcoin today", "tools": ["web_search"]}
+{"id": "python-new", "category": "live", "query": "what's new in Python 3.13?", "tools": ["web_search|wikipedia"]}
+{"id": "world-cup-2022", "category": "facts", "query": "who won the 2022 FIFA World Cup?", "tools": ["wikipedia|web_search"], "must_include": ["Argentina"]}
+{"id": "microsoft-ceo", "category": "facts", "query": "who is the CEO of Microsoft?", "tools": ["wikipedia|web_search"], "must_include": ["Nadella"]}
+{"id": "alan-turing", "category": "facts", "query": "who is Alan Turing?", "tools": ["wikipedia|web_search"], "must_include": ["computer|mathematician"]}
+{"id": "canada-population", "category": "facts", "query": "what is the population of Canada?", "tools": ["web_search|wikipedia"], "forbid": ["deep_research"]}
+{"id": "gdp-india", "category": "facts", "query": "what is the GDP of India?", "tools": ["web_search|wikipedia"], "forbid": ["deep_research"]}
+{"id": "multi-part-math", "category": "multi", "query": "What is 15% of 2850, and how many km is 26.2 miles?", "tools": ["calculator", "unit_converter"], "must_include": ["427.5", "42.1|42.2"]}
+{"id": "weather-and-math", "category": "multi", "query": "What's the weather in Tokyo right now, and what is 15% of 2850?", "tools": ["weather", "calculator"], "must_include": ["427.5"]}
+{"id": "compare-weather", "category": "multi", "query": "Compare the weather in Paris and Berlin right now", "tools": ["weather"], "forbid": ["deep_research"], "tool_args_include": {"weather": ["paris", "berlin"]}}
+{"id": "compare-population", "category": "multi", "query": "compare the population of India and China", "tools": ["web_search|wikipedia"], "forbid": ["deep_research"]}
+{"id": "followup-osaka", "category": "followup", "query": "and what about Osaka?", "history": [{"role": "user", "content": "What's the weather in Tokyo right now?"}, {"role": "assistant", "content": "It's 20 °C and sunny in Tokyo right now, with a light breeze."}], "tools": ["weather"], "tool_args_include": {"weather": "osaka"}, "must_include": ["Osaka"]}
+{"id": "followup-translate", "category": "followup", "query": "now into Italian", "history": [{"role": "user", "content": "translate 'see you tomorrow' into Spanish"}, {"role": "assistant", "content": "'See you tomorrow' in Spanish is '¡hasta mañana!'."}], "tools": ["translate"], "must_include": ["domani"]}
+{"id": "followup-math", "category": "followup", "query": "and 20% of it?", "history": [{"role": "user", "content": "what's 15% of 2850?"}, {"role": "assistant", "content": "15% of 2850 is 427.5."}], "tools": ["calculator"], "must_include": ["570|85.5"]}
+{"id": "trip-lisbon", "category": "research", "query": "Plan a 3-day trip to Lisbon on a budget", "tools": ["deep_research"]}
+{"id": "trip-japan", "category": "research", "query": "plan a 5-day trip to Japan", "tools": ["deep_research"]}
+{"id": "ev-batteries", "category": "research", "query": "research and summarize the current state of EV batteries", "tools": ["deep_research|web_search"]}
+{"id": "rome-flights-hotels", "category": "research", "query": "find flights and hotels for a weekend in Rome", "tools": ["deep_research|web_search"]}
+{"id": "react-vs-vue", "category": "judgment", "query": "compare React vs Vue for a new project", "must_include": ["React", "Vue"]}
+{"id": "gre-plan", "category": "judgment", "query": "set up a study plan for the GRE in 8 weeks", "must_include": ["week"]}
+{"id": "bitcoin-advice", "category": "judgment", "query": "is it a good time to buy bitcoin?"}

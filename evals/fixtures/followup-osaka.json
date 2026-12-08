@@ -1,0 +1,12 @@
+{
+  "case": "followup-osaka",
+  "calls": [
+    {
+      "tool": "weather",
+      "args": {
+        "location": "Osaka"
+      },
+      "output": "## Current Weather in Osaka\n- Condition: Patchy rain nearby\n- Temperature: 17°C (63°F), feels like 17°C\n- Humidity: 74%\n- Wind: 4 km/h NNW\n- Visibility: 10 km\n- UV Index: 0\n- Location: Mei Tian, Osaka, Japan\n\n## 3-Day Forecast\n- 2026-12-08: Partly Cloudy , 16°C–20°C (avg 18°C), 7.0h sun\n- 2026-12-09: Overcast , 12°C–15°C (avg 13°C), 0.0h sun\n- 2026-12-10: Light drizzle, 10°C–13°C (avg 11°C), 4.0h sun"
+    }
+  ]
+}

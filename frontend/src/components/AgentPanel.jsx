@@ -4,13 +4,17 @@ import { motion, AnimatePresence } from 'framer-motion'
 const EASE_OUT = [0.25, 0.46, 0.45, 0.94]
 
 /* ── Badge config ─────────────────────────────────────── */
+// What the LLM chose to do for this message.
 const DECISION_CONF = {
-  needs_search:     { label: 'Search',  color: 'text-blue',    bg: 'bg-blue-soft',    icon: '⌕' },
-  direct_answer:    { label: 'Direct',  color: 'text-emerald', bg: 'bg-emerald-soft', icon: '↯' },
-  memory_sufficient:{ label: 'Memory',  color: 'text-accent',  bg: 'bg-accent-soft',  icon: '◎' },
+  direct:   { label: 'Answered directly', color: 'text-emerald', bg: 'bg-emerald-soft', icon: '↯' },
+  tools:    { label: 'Used tools',        color: 'text-blue',    bg: 'bg-blue-soft',    icon: '⌕' },
+  research: { label: 'Deep research',     color: 'text-amber',   bg: 'bg-amber-soft',   icon: '✧' },
 }
 
-const CONFIDENCE_WIDTH = { high: '100%', medium: '60%', low: '28%' }
+const CONFIDENCE_WIDTH = { high: '100%', medium: '60%', low: '28%', unverified: '0%' }
+const CONFIDENCE_NOTE = {
+  unverified: 'Not checked: no tool results to verify against.',
+}
 
 /* ── Stat row ─────────────────────────────────────────── */
 function Stat({ label, value }) {
@@ -22,27 +26,45 @@ function Stat({ label, value }) {
   )
 }
 
-/* ── Plan steps ───────────────────────────────────────── */
-function PlanTimeline({ steps }) {
-  if (!steps?.length) return null
+/* ── Trace timeline ───────────────────────────────────── */
+function TraceTimeline({ trace, plan }) {
+  // Prefer the detailed trace; fall back to plain plan labels.
+  const steps = trace?.length
+    ? trace
+    : (plan || []).map((label) => ({ label, ok: true }))
+  if (!steps.length) return null
+
   return (
     <div>
       <p className="text-text-muted text-[10px] uppercase tracking-[0.1em] font-medium mb-3">
-        Execution plan
+        What the agent did
       </p>
       <div className="relative pl-4">
         <div className="absolute left-[5px] top-1 bottom-1 w-px bg-border" />
         {steps.map((step, i) => (
           <motion.div
             key={i}
-            className="relative flex items-start gap-3 pb-3 last:pb-0"
+            className="relative pb-3 last:pb-0"
             initial={{ opacity: 0, x: -5 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.05 * i, duration: 0.3, ease: EASE_OUT }}
+            transition={{ delay: 0.04 * i, duration: 0.3, ease: EASE_OUT }}
           >
-            <div className="absolute -left-4 top-[5px] w-[6px] h-[6px] rounded-full bg-surface
-                           border border-border" />
-            <span className="text-text-muted text-[11px] leading-relaxed">{step}</span>
+            <div
+              className={`absolute -left-4 top-[5px] w-[6px] h-[6px] rounded-full border ${
+                step.ok === false ? 'bg-rose border-rose' : 'bg-surface border-border'
+              }`}
+            />
+            <div className="flex items-center gap-1.5">
+              <span className="text-text-muted text-[11px] leading-relaxed break-words">
+                {step.label}
+              </span>
+              {step.cached && <span className="text-[9px] text-text-dim">cached</span>}
+            </div>
+            {step.output && (
+              <p className="text-[10px] text-text-dim leading-snug mt-0.5 line-clamp-2 break-words">
+                {step.output}
+              </p>
+            )}
           </motion.div>
         ))}
       </div>
@@ -54,8 +76,9 @@ function PlanTimeline({ steps }) {
 export default function AgentPanel({ isOpen, onClose, metadata }) {
   if (!metadata) return null
 
-  const decision = DECISION_CONF[metadata.decision] || DECISION_CONF.needs_search
-  const conf = metadata.confidence || 'medium'
+  const decision = DECISION_CONF[metadata.decision] || DECISION_CONF.direct
+  const conf = metadata.confidence || 'unverified'
+  const latency = metadata.latency_ms ? `${(metadata.latency_ms / 1000).toFixed(1)}s` : '—'
 
   return (
     <AnimatePresence>
@@ -112,7 +135,7 @@ export default function AgentPanel({ isOpen, onClose, metadata }) {
                       {decision.label}
                     </span>
                   </div>
-                  <span className="text-text-ghost text-[10px]">routing</span>
+                  <span className="text-text-ghost text-[10px]">LLM chose</span>
                 </div>
 
                 <div>
@@ -132,6 +155,9 @@ export default function AgentPanel({ isOpen, onClose, metadata }) {
                       transition={{ duration: 0.6, ease: EASE_OUT }}
                     />
                   </div>
+                  {CONFIDENCE_NOTE[conf] && (
+                    <p className="text-[10px] text-text-dim mt-1.5">{CONFIDENCE_NOTE[conf]}</p>
+                  )}
                 </div>
               </div>
 
@@ -143,29 +169,23 @@ export default function AgentPanel({ isOpen, onClose, metadata }) {
                   Metrics
                 </p>
                 <div className="divide-y divide-border-subtle">
-                  <Stat label="Steps taken" value={metadata.steps_taken ?? 0} />
+                  <Stat label="Time" value={latency} />
                   <Stat label="Tools used" value={metadata.tools_used?.length ? metadata.tools_used.join(', ') : '—'} />
+                  <Stat label="Tool calls" value={metadata.tool_calls ?? 0} />
                   <Stat label="LLM calls" value={metadata.llm_calls ?? 0} />
-                  <Stat label="Memory hits" value={metadata.memory_hits ?? 0} />
                   <Stat label="Refinements" value={metadata.refinements ?? 0} />
                   <Stat label="Cache hits" value={metadata.cache_hits ?? 0} />
-                  {(metadata.steps_skipped > 0 || metadata.early_stopped) && (
-                    <>
-                      <Stat label="Steps skipped" value={metadata.steps_skipped ?? 0} />
-                      <Stat label="Early stopped" value={metadata.early_stopped ? 'Yes' : 'No'} />
-                    </>
-                  )}
                 </div>
               </div>
 
               <div className="h-px bg-border-subtle" />
 
-              <PlanTimeline steps={metadata.plan} />
+              <TraceTimeline trace={metadata.trace} plan={metadata.plan} />
             </div>
 
             <div className="px-5 py-3 border-t border-border-subtle">
               <p className="text-[10px] text-text-ghost text-center">
-                {metadata.source || 'planner_executor'}
+                {[metadata.source, metadata.request_id].filter(Boolean).join(' · ')}
               </p>
             </div>
           </motion.aside>
