@@ -14,7 +14,7 @@ pinned: false
 
 **An AI agent where the LLM is the brain and tools are its hands: it decides on every message whether to answer, which tools to call, or when to run parallel deep research, then checks its answers against the sources.**
 
-[Live Demo](https://autonomous-agent-one.vercel.app) · [Backend (HF Spaces)](https://huggingface.co/spaces/Ayush0110/autonomousagent) · [ToolForge (related: fine-tuned tool router)](https://github.com/ayushh0110/toolforge)
+[Live Demo](https://autonomous-agent-ten.vercel.app/) · [Backend (HF Spaces)](https://huggingface.co/spaces/Ayush0110/autonomousagent) · [ToolForge (related: fine-tuned tool router)](https://github.com/ayushh0110/toolforge)
 
 </div>
 

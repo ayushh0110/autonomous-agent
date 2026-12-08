@@ -23,7 +23,7 @@ from fakes import EchoTool, FakeLLM, answer, make_settings, tool_calls  # noqa: 
 
 from app.agent.prompts import TOOL_LIMIT_RESULT  # noqa: E402
 from app.agent.tool_agent import ToolAgent  # noqa: E402
-from app.agent.types import ChatTurn, plain_text  # noqa: E402
+from app.agent.types import ChatTurn  # noqa: E402
 from app.llm.groq_client import ToolUseFailedError  # noqa: E402
 from app.request_context import (  # noqa: E402
     current_request_id,
@@ -233,9 +233,9 @@ class TestOrchestrator:
         # last 3 turns, minus the leading assistant turn
         assert [m["content"] for m in sent[1:-1]] == ["weather in Tokyo?", "Sunny, 20C."]
 
-    def test_bold_markers_are_stripped(self):
-        assert plain_text("It is **20 °C** and __sunny__.") == "It is 20 °C and sunny."
-        assert plain_text("2 ** 3 = 8") == "2 ** 3 = 8"
+    def test_markdown_is_left_for_the_ui_to_render(self):
+        llm = FakeLLM(["It is **20 °C** today."])
+        assert make_orchestrator(llm).execute("hi").answer == "It is **20 °C** today."
 
 
 class TestKnownUrlGuard:
@@ -307,14 +307,21 @@ class TestDeepResearch:
         assert [r.status for r in results] == ["done", "done", "done"]
         assert sorted(c["query"] for c in tool.calls) == ["flights", "food", "hotels"]
 
-    def test_tool_budget_is_shared_across_topics(self):
+    def test_every_topic_gets_a_budget_even_if_the_setting_is_lower(self):
         tool = EchoTool("web_search", output="results")
         llm = FakeLLM(responder=research_responder([]))
         results = self._engine(llm, tool, research_max_tool_calls=2).run(
             "plan a trip", ["a", "b", "c", "d"],
         )
-        assert len(tool.calls) == 2
-        assert sorted(r.status for r in results) == ["done", "done", "skipped", "skipped"]
+        assert len(tool.calls) == 4
+        assert [r.status for r in results] == ["done"] * 4
+
+    def test_tool_budget_is_shared_across_topics(self):
+        from app.agent.research import _ToolBudget
+        budget = _ToolBudget(3)
+        assert [budget.reserve(2), budget.reserve(2), budget.reserve(2)] == [2, 1, 0]
+        budget.refund(1)
+        assert budget.reserve(2) == 1
 
     def test_topics_come_from_an_llm_call_when_not_given(self):
         tool = EchoTool("web_search", output="results")

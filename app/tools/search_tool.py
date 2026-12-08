@@ -19,10 +19,12 @@ logger = logging.getLogger(__name__)
 
 _MAX_RESULTS = 5
 
-# Keywords that indicate the user wants recent/current information
+# Words that mean the user wants *news* (search news first). Deliberately
+# narrow: a year ("hotels in Honolulu 2026") or "current"/"new" doesn't make a
+# query news, and news-first search buries the guides and listings those need.
 _RECENCY_KEYWORDS = re.compile(
-    r"\b(latest|recent|new|current|today|trending|breaking|"
-    r"this week|this month|this year|2024|2025|2026)\b",
+    r"\b(latest|breaking|news|headlines?|today|tonight|yesterday|"
+    r"this week|trending|just announced)\b",
     re.IGNORECASE,
 )
 

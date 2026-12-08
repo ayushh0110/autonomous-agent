@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 import threading
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable
@@ -11,14 +10,6 @@ from typing import Any, Callable
 # e.g. {"type": "tool_call", "tool": "weather", "args": {...}}.
 # The streaming endpoint forwards them to the browser as SSE events.
 EventSink = Callable[[dict[str, Any]], None]
-
-
-_EMPHASIS_RE = re.compile(r"(\*\*|__)(?=\S)(.+?)(?<=\S)\1")
-
-
-def plain_text(answer: str) -> str:
-    """Strip **bold** / __bold__ markers; the chat UI renders raw text."""
-    return _EMPHASIS_RE.sub(r"\2", answer)
 
 
 def emit_event(sink: EventSink | None, event_type: str, **payload: Any) -> None:

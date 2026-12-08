@@ -26,7 +26,6 @@ from app.agent.types import (
     PipelineResult,
     TraceStep,
     emit_event,
-    plain_text,
 )
 from app.config import Settings
 from app.request_context import current_stats, reset_event_sink, set_event_sink, start_request
@@ -80,7 +79,7 @@ class Orchestrator:
             reset_event_sink(token)
 
         result = PipelineResult(
-            answer=plain_text(answer),
+            answer=answer,
             decision=_decision(run),
             source="agent" if run.status == "ok" else run.status,
             plan=[step.label for step in trace],

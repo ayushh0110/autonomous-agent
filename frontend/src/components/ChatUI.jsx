@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import AgentPanel from './AgentPanel'
 import LiveProgress from './LiveProgress'
 import { applyEvent, EMPTY_PROGRESS } from '../services/progress'
@@ -16,6 +18,23 @@ const CONFIDENCE_DOT = {
   medium: 'bg-amber',
   low: 'bg-rose',
   unverified: 'bg-text-ghost',
+}
+
+// Agent replies are markdown: tables scroll sideways instead of stretching
+// the bubble, and links open in a new tab.
+// (react-markdown passes its syntax-tree `node` as a prop; it must not reach the DOM.)
+const withoutNode = (props) => {
+  const { node: _NODE, ...rest } = props
+  return rest
+}
+
+const MARKDOWN_COMPONENTS = {
+  table: (props) => (
+    <div className="table-wrap">
+      <table {...withoutNode(props)} />
+    </div>
+  ),
+  a: (props) => <a {...withoutNode(props)} target="_blank" rel="noreferrer" />,
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -55,9 +74,15 @@ function Message({ message, index, onViewInsights }) {
               : 'bubble-agent text-text-primary rounded-tl-lg'
           }`}
         >
-          <div className="message-content whitespace-pre-wrap">
-            {message.content}
-          </div>
+          {isUser || message.error ? (
+            <div className="message-content whitespace-pre-wrap">{message.content}</div>
+          ) : (
+            <div className="message-content">
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>
+                {message.content}
+              </ReactMarkdown>
+            </div>
+          )}
         </div>
 
         {/* Insights link */}
@@ -301,9 +326,8 @@ export default function ChatUI() {
 
         {/* ── Messages ── */}
         <div className="flex-1 overflow-y-auto px-6 py-6">
-          <AnimatePresence>
-            {isEmpty && <EmptyState onPromptClick={handlePromptClick} />}
-          </AnimatePresence>
+          {/* No exit animation: it could stall half-faded above the conversation */}
+          {isEmpty && <EmptyState onPromptClick={handlePromptClick} />}
 
           <div className="space-y-5">
             {messages.map((msg, i) => (

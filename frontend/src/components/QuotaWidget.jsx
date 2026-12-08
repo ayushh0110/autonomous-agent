@@ -166,7 +166,7 @@ export default function QuotaWidget({ quota, apiKey, open, onOpenChange, onSaveK
           <motion.div
             className="card-elevated absolute right-0 top-full mt-2 w-[300px] rounded-2xl p-4 text-left"
             // More opaque than the chat cards: a dropdown sits over text and must stay readable.
-            style={{ zIndex: 60, background: 'rgba(255, 255, 255, 0.86)' }}
+            style={{ zIndex: 60, background: 'rgba(255, 255, 255, 0.985)' }}
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}

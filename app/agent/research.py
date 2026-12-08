@@ -98,7 +98,8 @@ class DeepResearch:
         emit_event(emit, "plan", steps=[{"name": t, "kind": "research"} for t in topics])
 
         results = [TopicResult(topic=t) for t in topics]
-        budget = _ToolBudget(self._settings.research_max_tool_calls)
+        # At least two tool calls per topic, so no topic starves before it starts
+        budget = _ToolBudget(max(self._settings.research_max_tool_calls, 2 * len(results)))
         workers = max(1, min(self._settings.research_parallelism, len(results)))
         with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="research") as pool:
             futures = {
